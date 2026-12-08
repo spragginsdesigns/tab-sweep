@@ -19,3 +19,5 @@ Use a Developer ID Application certificate issued for the intended publisher and
 ```
 
 The script uses hardened runtime and a secure timestamp, waits for Apple to accept the binary, and staples the ticket. It extracts the final ZIP and verifies its code signature, stapled ticket, and Gatekeeper assessment before replacing the distribution ZIP and checksum in `dist/`. Local source builds use an ad-hoc signature by default.
+
+The [1280 × 800 screenshot](artwork/store/saved-groups.jpg) shows the review page using example group names. The [440 × 280 promotional tile](artwork/store/promo.png) uses the project artwork. The [128 × 128 extension icon](extension/icons/128.png) is also ready for the listing.
