@@ -1,0 +1,39 @@
+name: Windows release smoke test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the published helper and matching browser binaries
+        shell: pwsh
+        run: |
+          $version = (Get-Content extension/manifest.json -Raw | ConvertFrom-Json).version
+          $base = "https://github.com/${{ github.repository }}/releases/download/v$version"
+          Set-Location $env:RUNNER_TEMP
+          Invoke-WebRequest "$base/Tab-Sweep-Windows.zip" -OutFile windows.zip
+          $expected = ((Invoke-RestMethod "$base/SHA256SUMS") -split "`n" | Where-Object { $_ -match '  Tab-Sweep-Windows.zip$' }).Split(' ')[0]
+          if ((Get-FileHash windows.zip).Hash -ne $expected) { throw 'Release ZIP checksum mismatch' }
+          Expand-Archive windows.zip bundle
+          $install = Start-Process msiexec.exe -ArgumentList @('/i', 'bundle\Tab-Sweep-Helper.msi', '/qn', '/norestart') -Wait -PassThru
+          if ($install.ExitCode) { throw "Windows Installer returned $($install.ExitCode)" }
+          $stable = (Invoke-RestMethod https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json).channels.Stable
+          Write-Output "Chrome for Testing $($stable.version)"
+          foreach ($tool in 'chrome', 'chromedriver') {
+            $download = $stable.downloads.$tool | Where-Object platform -eq win64
+            Invoke-WebRequest $download.url -OutFile "$tool.zip"
+            Expand-Archive "$tool.zip" .
+          }
+          python -m pip install 'selenium>=4.54,<5'
+      - name: Test the installed helper and packaged extension
+        shell: pwsh
+        run: |
+          python tests/native-origins.py "$env:LOCALAPPDATA\Spraggins Designs\Tab Sweep\TabSweepHelper.exe"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tests/windows-browser.py --chrome "$env:RUNNER_TEMP\chrome-win64\chrome.exe" --driver "$env:RUNNER_TEMP\chromedriver-win64\chromedriver.exe" --extension "$env:RUNNER_TEMP\bundle\extension"
