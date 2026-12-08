@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tab Sweep</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="review.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img src="icons/48.png" width="29" height="29" alt="">Tab Sweep</div>
+      <nav aria-label="Group actions"><a id="renameLink" href="rename.html" hidden>Rename groups</a><button id="refresh" class="refresh" disabled><span aria-hidden="true">↻</span> Refresh</button></nav>
+    </header>
+    <section class="sheet" aria-labelledby="heading">
+      <div class="cover">
+        <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1 id="heading">Saved tab groups</h1>
+        <p id="summary">Reading this Chrome profile…</p>
+      </div>
+      <div id="listArea" hidden>
+        <ul id="groups" aria-label="Saved groups in this profile" tabindex="0"></ul>
+      </div>
+      <div id="notice" hidden></div>
+      <div class="foot">
+        <p id="effect"></p>
+        <button id="primary" class="primary" disabled>Reading groups…</button>
+      </div>
+    </section>
+    <p id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Chrome's manifest key is a DER-encoded public key that fixes the extension ID.
+extension/manifest.json:generic-api-key:10

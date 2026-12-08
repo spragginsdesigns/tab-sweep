@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Rename groups · Tab Sweep</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="rename.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><img src="icons/48.png" width="29" height="29" alt="">Tab Sweep</div>
+      <nav aria-label="Group actions"><a href="review.html">Back to saved groups</a></nav>
+    </header>
+    <section class="sheet" aria-labelledby="heading">
+      <div class="cover">
+        <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1 id="heading">Rename a group</h1>
+        <p id="summary">Choose an open group in this profile.</p>
+      </div>
+      <div class="rename-body">
+        <button class="primary" id="allow" hidden>Allow tab group access</button>
+        <form id="editor" hidden>
+          <label for="group">Open group</label>
+          <select id="group" required></select>
+          <label for="name">New name</label>
+          <input id="name" type="text" required autocomplete="off" maxlength="256">
+          <p class="hint" id="shared" hidden>People who share this group will also see the new name.</p>
+          <button class="primary" id="save" type="submit" disabled>Save name</button>
+        </form>
+        <p class="hint">To rename a closed group, open it from Chrome’s Tab groups menu, then return here.</p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
