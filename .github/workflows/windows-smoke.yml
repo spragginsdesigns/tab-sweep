@@ -12,6 +12,8 @@ jobs:
   browser:
     runs-on: windows-2025
     timeout-minutes: 12
+    env:
+      PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
