@@ -17,18 +17,7 @@ fi
 if [[ "${1:-}" != "--helper-only" ]]; then
   ditto "$package_dir/extension" "$support_dir/extension"
 fi
-host_file="$host_dir/com.tabsweep.helper.json"
-staged_file=$(mktemp "$host_dir/.tabsweep.XXXXXX")
-trap '[[ ! -e "$staged_file" ]] || unlink "$staged_file"' EXIT
-/usr/bin/plutil -create xml1 "$staged_file"
-/usr/bin/plutil -insert name -string com.tabsweep.helper "$staged_file"
-/usr/bin/plutil -insert description -string 'Tab Sweep Mac helper' "$staged_file"
-/usr/bin/plutil -insert type -string stdio "$staged_file"
-/usr/bin/plutil -insert path -string "$app_dir/Contents/MacOS/Tab Sweep Helper" "$staged_file"
-/usr/bin/plutil -insert allowed_origins -json '["chrome-extension://kekjkidofljffdgdlgcandjlidbhhoog/"]' "$staged_file"
-/usr/bin/plutil -lint "$staged_file"
-/usr/bin/plutil -convert json "$staged_file"
-mv "$staged_file" "$host_file"
+"$package_dir/scripts/register-host.sh" "$app_dir" "$host_dir"
 if [[ "${1:-}" == "--helper-only" ]]; then
   print 'Enable Tab Sweep Helper in macOS privacy settings, then return to Tab Sweep and click Check connection.'
 else

@@ -4,7 +4,6 @@ import Foundation
 
 // Chrome native messaging uses length-prefixed UTF-8 JSON on stdin/stdout.
 typealias Message = [String: Any]
-let extensionOrigin = "chrome-extension://kekjkidofljffdgdlgcandjlidbhhoog/"
 struct Failure: LocalizedError {
     let message: String
     init(_ message: String) { self.message = message }
@@ -228,8 +227,10 @@ final class ChromeMenu {
 }
 
 func run() throws {
-    guard CommandLine.arguments.dropFirst().first == extensionOrigin else {
-        if CommandLine.arguments.dropFirst().first == "--permission" {
+    let caller = CommandLine.arguments.dropFirst().first
+    guard let caller, let origins = Bundle.main.object(forInfoDictionaryKey: "TabSweepAllowedOrigins") as? [String],
+          origins.contains(caller) else {
+        if caller == "--permission" {
             let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
             print(AXIsProcessTrustedWithOptions(options) ? "Accessibility is enabled." : "Enable Tab Sweep Helper in System Settings → Privacy & Security → Accessibility.")
         }

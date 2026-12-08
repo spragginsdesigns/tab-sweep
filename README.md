@@ -31,7 +31,7 @@ The extension loads unpacked. Starting with v1.1.1, LineCrush Inc signs the Mac 
 
 ### Mac helper
 
-If the extension is already installed and says **Connect the Mac helper**, download the [Mac release](https://github.com/spragginsdesigns/tab-sweep/releases/latest). If the download contains **Install Mac Helper.command**, double-click it, enable the helper in macOS privacy settings, then click **Check connection** in Tab Sweep. For v1.1.0, run **Install Tab Sweep.command** and return to the extension you already loaded.
+Already have Tab Sweep in Chrome? [Download the Mac package](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip), unzip it, and double-click **Install Mac Helper.command** inside the **Tab Sweep** folder. Enable **Tab Sweep Helper** in macOS privacy settings, return to the extension, and click **Check connection**. Mac helper v1.1.2 supports both the Chrome Web Store and unpacked extension IDs. For the store version, this is the only installer you need.
 
 ## Use it
 
@@ -71,7 +71,7 @@ Then follow steps 2–4 above. To produce a release ZIP from a checkout:
 
 ## How it works
 
-The Chrome extension talks to a local Swift helper through native messaging. Chrome’s public tab groups API exposes groups in open windows. For bulk deletion, the helper uses macOS Accessibility to operate Chrome’s **Tab groups → Delete group** menu, which also contains saved, closed groups. The review is bound to its Chrome window and the helper registration accepts only Tab Sweep’s extension ID. Renaming uses Chrome’s public group ID and reads the title back after saving.
+The Chrome extension talks to a local Swift helper through native messaging. Chrome’s public tab groups API exposes groups in open windows. For bulk deletion, the helper uses macOS Accessibility to operate Chrome’s **Tab groups → Delete group** menu, which also contains saved, closed groups. The review is bound to its Chrome window and the helper registration accepts only Tab Sweep’s store and unpacked extension IDs. Renaming uses Chrome’s public group ID and reads the title back after saving.
 
 There’s no account, analytics, or backend. The extension requests native messaging at install. The optional tab group permission is requested when you use renaming. Group names are held in memory. macOS Accessibility is a broad permission. You can inspect what the helper does in [Helper.swift](macOS/Helper.swift). [Chrome’s native messaging documentation](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) · [Chrome’s tab groups API](https://developer.chrome.com/docs/extensions/reference/api/tabGroups)
 
