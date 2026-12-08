@@ -17,6 +17,7 @@ parser.add_argument("--chrome", required=True)
 parser.add_argument("--driver", required=True)
 parser.add_argument("--extension", required=True)
 parser.add_argument("--rename", action="store_true", help="Exercise renaming too. Approve the test browser’s optional group permission when prompted.")
+parser.add_argument("--expected-id", default="kekjkidofljffdgdlgcandjlidbhhoog", choices=["kekjkidofljffdgdlgcandjlidbhhoog", "akmhckjnngnifamllnccppgceofgamlk"])
 args = parser.parse_args()
 fixture_id = "Tab Sweep test fixture"
 with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
@@ -35,7 +36,7 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     with webdriver.Chrome(service=Service(str(Path(args.driver).resolve())), options=options) as browser:
         wait = WebDriverWait(browser, 35)
         app = browser.install_web_extension(str(Path(args.extension).resolve())).id
-        assert app == "kekjkidofljffdgdlgcandjlidbhhoog", app
+        assert app == args.expected_id, app
         setup = browser.install_web_extension(str(fixture)).id
         browser.get("chrome-extension://" + setup + "/setup.html")
         fixture_window = browser.current_window_handle

@@ -1,5 +1,11 @@
 name: Windows release smoke test
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      store_ref:
+        description: Optional Tab Sweep tag or commit to exercise with its Web Store ID
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -37,3 +43,19 @@ jobs:
           python tests/native-origins.py "$env:LOCALAPPDATA\Spraggins Designs\Tab Sweep\TabSweepHelper.exe"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tests/windows-browser.py --chrome "$env:RUNNER_TEMP\chrome-win64\chrome.exe" --driver "$env:RUNNER_TEMP\chromedriver-win64\chromedriver.exe" --extension "$env:RUNNER_TEMP\bundle\extension"
+      - uses: actions/checkout@v4
+        if: ${{ inputs.store_ref != '' }}
+        with:
+          ref: ${{ inputs.store_ref }}
+          path: store-build
+      - name: Test compatibility with the store extension identity
+        if: ${{ inputs.store_ref != '' }}
+        shell: pwsh
+        run: |
+          # Loading unpacked with Google's public key reproduces the ID issued by the dashboard.
+          $manifestPath = 'store-build/extension/manifest.json'
+          $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+          $manifest.key = (Get-Content tests/chrome-web-store-public.pem | Where-Object { $_ -notmatch '^-----' }) -join ''
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content $manifestPath -Encoding utf8NoBOM
+          Write-Output "Testing store extension $($manifest.version)"
+          python tests/windows-browser.py --chrome "$env:RUNNER_TEMP\chrome-win64\chrome.exe" --driver "$env:RUNNER_TEMP\chromedriver-win64\chromedriver.exe" --extension store-build/extension --expected-id akmhckjnngnifamllnccppgceofgamlk
