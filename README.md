@@ -2,6 +2,8 @@
 
 # Tab Sweep
 
+By [Austin Spraggins · Spraggins Designs](https://www.spragginsdesigns.xyz/#tab-sweep).
+
 Claude and Codex kept leaving tab groups in my Chrome bookmarks bar. Closing the tabs still left the saved groups there, and I was deleting them one by one. I made Tab Sweep so you can see what they left behind, rename the groups you want to keep, and clear the whole list when you’re done.
 
 **[Download Tab Sweep for Mac](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip)** · [Release notes](https://github.com/spragginsdesigns/tab-sweep/releases/latest)
@@ -26,6 +28,10 @@ Works with desktop Google Chrome on macOS 13 or later. The saved-group sweep use
 4. **Pin Tab Sweep.** In Chrome’s puzzle-piece menu, click the pin beside Tab Sweep. Click its toolbar icon to open your saved groups.
 
 This is an unpacked extension with a locally signed Mac helper. If your Mac blocks the downloaded app, you can build the helper yourself using the source install below.
+
+### Mac helper
+
+If the extension is already installed and says **Connect the Mac helper**, download the [Mac release](https://github.com/spragginsdesigns/tab-sweep/releases/latest). If the download contains **Install Mac Helper.command**, double-click it, enable the helper in macOS privacy settings, then click **Check connection** in Tab Sweep. For v1.1.0, run **Install Tab Sweep.command** and return to the extension you already loaded.
 
 ## Use it
 
@@ -80,4 +86,4 @@ Remove Tab Sweep from `chrome://extensions` and turn off **Tab Sweep Helper** in
 - `~/Library/Application Support/Tab Sweep`
 - `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.tabsweep.helper.json`
 
-[MIT license](LICENSE).
+[Privacy](https://www.spragginsdesigns.xyz/privacy/tab-sweep) · [MIT license](LICENSE).

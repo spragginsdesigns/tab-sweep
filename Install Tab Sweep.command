@@ -14,7 +14,9 @@ mkdir -p "$support_dir" "$host_dir"
 if [[ ! -x "$app_dir/Contents/MacOS/Tab Sweep Helper" ]] || ! diff -qr "$helper_source" "$app_dir" >/dev/null; then
   ditto "$helper_source" "$app_dir"
 fi
-ditto "$package_dir/extension" "$support_dir/extension"
+if [[ "${1:-}" != "--helper-only" ]]; then
+  ditto "$package_dir/extension" "$support_dir/extension"
+fi
 host_file="$host_dir/com.tabsweep.helper.json"
 staged_file=$(mktemp "$host_dir/.tabsweep.XXXXXX")
 trap '[[ ! -e "$staged_file" ]] || unlink "$staged_file"' EXIT
@@ -27,12 +29,16 @@ trap '[[ ! -e "$staged_file" ]] || unlink "$staged_file"' EXIT
 /usr/bin/plutil -lint "$staged_file"
 /usr/bin/plutil -convert json "$staged_file"
 mv "$staged_file" "$host_file"
-print 'Tab Sweep is ready to load.'
-print "Chrome extension folder: $support_dir/extension"
-print '1. In Chrome, open chrome://extensions and turn on Developer mode.'
-print '2. Click Load unpacked and select the extension folder revealed in Finder.'
-print '3. In macOS Accessibility settings, enable Tab Sweep Helper.'
-print '4. Click Tab Sweep in Chrome to review your saved groups.'
-open -R "$support_dir/extension"
-open -b com.google.Chrome 'chrome://extensions/'
+if [[ "${1:-}" == "--helper-only" ]]; then
+  print 'Enable Tab Sweep Helper in macOS privacy settings, then return to Tab Sweep and click Check connection.'
+else
+  print 'Tab Sweep is ready to load.'
+  print "Chrome extension folder: $support_dir/extension"
+  print '1. In Chrome, open chrome://extensions and turn on Developer mode.'
+  print '2. Click Load unpacked and select the extension folder revealed in Finder.'
+  print '3. In macOS Accessibility settings, enable Tab Sweep Helper.'
+  print '4. Click Tab Sweep in Chrome to review your saved groups.'
+  open -R "$support_dir/extension"
+  open -b com.google.Chrome 'chrome://extensions/'
+fi
 open -n -a "$app_dir" --args --permission

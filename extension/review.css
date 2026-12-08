@@ -64,3 +64,6 @@ nav a:hover { color: var(--ink); }
 .rename-body :is(input, select):focus-visible, nav a:focus-visible { outline: 3px solid #8063d0; outline-offset: 2px; }
 .hint { color: var(--muted); font-size: 14px; margin-top: 15px; }
 #status:not(:empty) { margin-top: 14px; }
+
+.credit { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin: 1rem .25rem; font-size: .8rem; }
+.credit a { color: var(--muted); text-underline-offset: .2em; }

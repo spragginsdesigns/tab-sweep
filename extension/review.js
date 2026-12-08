@@ -21,6 +21,7 @@ function screen(state, heading, summary, button, effect = "", notice = "") {
   el.primary.disabled = state === "loading" || state === "deleting";
   el.refresh.disabled = el.primary.disabled;
   el.renameLink.hidden = el.primary.disabled;
+  el.helperGuide.hidden = true;
   el.listArea.hidden = state !== "ready" && state !== "deleting";
   el.live.textContent = [heading, summary, notice].filter(Boolean).join(". ");
 }
@@ -83,7 +84,8 @@ function scan() {
     port = undefined;
     if (detail.includes("not found") || detail.includes("Access to the specified native messaging host is forbidden")) {
       screen("error", "Connect the Mac helper", "One-time Mac setup", "Check connection",
-        "Double-click Install Tab Sweep.command in the download, then check the connection here.");
+        "Install the Mac helper, enable its Accessibility permission, then check the connection here.");
+      el.helperGuide.hidden = false;
     } else { error(detail + " Refresh to read the saved groups again."); }
   });
   connection.postMessage({action: "scan", token});
