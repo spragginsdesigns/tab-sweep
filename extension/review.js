@@ -2,6 +2,11 @@ const el = Object.fromEntries([...document.querySelectorAll("[id]")].map(node =>
 const token = crypto.randomUUID();
 const reviewTitle = "Tab Sweep · " + token;
 const host = "com.tabsweep.helper";
+const platform = (await chrome.runtime.getPlatformInfo()).os;
+const isWindows = platform === "win";
+const desktop = isWindows ? "Windows" : "Mac";
+el.helperGuide.href = "https://github.com/spragginsdesigns/tab-sweep#" + (isWindows ? "windows-helper" : "mac-helper");
+el.helperGuide.textContent = "Get the " + desktop + " helper";
 let port;
 let mode = "loading";
 let total = 0;
@@ -37,6 +42,10 @@ function error(message) {
 }
 
 function scan() {
+  if (!isWindows && platform !== "mac") {
+    screen("done", "Saved-group review requires Windows or macOS", "You can still rename open groups.", "Done");
+    return;
+  }
   if (port) { const previous = port; port = undefined; previous.disconnect(); }
   verified = 0;
   screen("loading", "Saved tab groups", "Reading this Chrome profile…", "Reading groups…");
@@ -83,8 +92,9 @@ function scan() {
     if (port !== connection || ["done", "empty"].includes(mode)) return;
     port = undefined;
     if (detail.includes("not found") || detail.includes("Access to the specified native messaging host is forbidden")) {
-      screen("error", "Connect the Mac helper", "One-time Mac setup", "Check connection",
-        "Install the Mac helper, enable its Accessibility permission, then check the connection here.");
+      screen("error", "Connect the " + desktop + " helper", "One-time " + desktop + " setup", "Check connection",
+        isWindows ? "Install Tab Sweep Helper for your Windows account, then check the connection here." :
+          "Install the Mac helper, enable its Accessibility permission, then check the connection here.");
       el.helperGuide.hidden = false;
     } else { error(detail + " Refresh to read the saved groups again."); }
   });

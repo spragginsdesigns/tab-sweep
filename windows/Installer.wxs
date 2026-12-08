@@ -1,0 +1,22 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Tab Sweep Helper" Manufacturer="Spraggins Designs" Version="$(var.Version)"
+           UpgradeCode="451A59D2-E46D-4A4D-BDC7-147E47EA88E0" Scope="perUser" InstallerVersion="500">
+    <MajorUpgrade DowngradeErrorMessage="A newer Tab Sweep Helper is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="PublisherFolder" Name="Spraggins Designs">
+        <Directory Id="InstallFolder" Name="Tab Sweep">
+          <Component Id="NativeHost" Guid="3A04823A-6161-43B2-898C-07CA8869058C">
+            <File Id="HostExe" Source="$(var.BuildDir)\TabSweepHelper.exe" />
+            <File Id="HostManifest" Source="$(var.SourceDir)\com.tabsweep.helper.json" />
+            <RegistryValue Root="HKCU" Key="Software\Google\Chrome\NativeMessagingHosts\com.tabsweep.helper"
+                           Type="string" Value="[#HostManifest]" KeyPath="yes" />
+            <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+            <RemoveFolder Id="RemovePublisherIfEmpty" Directory="PublisherFolder" On="uninstall" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Helper" Title="Tab Sweep Helper" Level="1"><ComponentRef Id="NativeHost" /></Feature>
+  </Package>
+</Wix>

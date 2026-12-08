@@ -1,0 +1,19 @@
+Tab Sweep for Windows 10 and 11
+Austin Spraggins · Spraggins Designs
+
+1. Extract the entire ZIP to a folder you plan to keep.
+2. Double-click Tab-Sweep-Helper.msi. This installs the local helper for your Windows account.
+3. If Tab Sweep is already in Chrome, click its toolbar icon and then Check connection or Refresh.
+   To install from this ZIP, visit chrome://extensions, turn on Developer mode, click Load unpacked,
+   and select the extracted extension folder that contains manifest.json. Pin Tab Sweep to the toolbar.
+
+Use desktop Google Chrome with English menus. Click the toolbar icon to review open and closed
+saved groups. Rename groups changes an open group's name. Delete all clears every group listed,
+including renamed groups. Chrome closes their tabs and may sync deletions to other devices.
+Keep the review window in front and let the helper operate Chrome's menus until it finishes.
+
+Uninstall Tab Sweep Helper in Windows Settings > Apps > Installed apps. Remove Tab Sweep from
+chrome://extensions to remove the browser extension. The helper uses Windows UI Automation,
+works locally, and requires no administrator account or background service.
+
+Source, installation help and privacy: https://github.com/spragginsdesigns/tab-sweep

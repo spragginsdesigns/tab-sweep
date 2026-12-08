@@ -15,3 +15,9 @@ Test the rename flow with `node --test tests/*.test.mjs`. Run `python3 tests/nat
 Austin Spraggins is the author. LineCrush Inc signs the distributed helper using Apple Developer ID. Set `TAB_SWEEP_SIGNING_IDENTITY` to the full signing identity and `TAB_SWEEP_NOTARY_PROFILE` to its notarytool Keychain profile, then run `./scripts/package-notarized.sh`.
 
 The script uses hardened runtime and a secure timestamp, waits for Apple to accept the binary, and staples the ticket. It extracts the final ZIP and verifies its signature, stapled ticket and Gatekeeper assessment before writing the release ZIP and checksum. Chrome Web Store users only need **Install Mac Helper.command** from the Mac download. [Install and troubleshooting](README.md#mac-helper)
+
+## Windows helper
+
+Build on Windows with `.\scripts\package-windows.ps1 -Wix path\to\wix.exe` (WiX Toolset 4). Publish `Tab-Sweep-Helper.msi` and `Tab-Sweep-Windows.zip` alongside the Mac ZIP. The MSI installs per user and registers both extension IDs in HKCU. Document the Authenticode status of the actual MSI in each release.
+
+With the MSI installed, run `python tests/windows-browser.py --chrome path/to/chrome.exe --driver path/to/chromedriver.exe --extension extension` on an interactive desktop. Use matching Chrome for Testing and ChromeDriver binaries and an environment with Selenium 4.54 or newer. The test creates its own signed-out profile and disposable groups.

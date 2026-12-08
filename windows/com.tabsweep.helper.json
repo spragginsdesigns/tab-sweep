@@ -1,0 +1,10 @@
+{
+  "name": "com.tabsweep.helper",
+  "description": "Tab Sweep Windows helper",
+  "path": "TabSweepHelper.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://akmhckjnngnifamllnccppgceofgamlk/",
+    "chrome-extension://kekjkidofljffdgdlgcandjlidbhhoog/"
+  ]
+}
