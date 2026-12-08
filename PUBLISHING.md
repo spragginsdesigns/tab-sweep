@@ -21,3 +21,5 @@ The script uses hardened runtime and a secure timestamp, waits for Apple to acce
 Build on Windows with `.\scripts\package-windows.ps1 -Wix path\to\wix.exe` (WiX Toolset 4). Publish `Tab-Sweep-Helper.msi` and `Tab-Sweep-Windows.zip` alongside the Mac ZIP. The MSI installs per user and registers both extension IDs in HKCU. Document the Authenticode status of the actual MSI in each release.
 
 With the MSI installed, run `python tests/windows-browser.py --chrome path/to/chrome.exe --driver path/to/chromedriver.exe --extension extension` on an interactive desktop. Use matching Chrome for Testing and ChromeDriver binaries and an environment with Selenium 4.54 or newer. The test creates its own signed-out profile and disposable groups.
+
+The manual **Windows release smoke test** workflow downloads the public release, checks its SHA-256, installs the MSI and exercises the bundled extension on a clean Windows desktop. Set `store_ref` to the tag or commit for an additional run using the Chrome Web Store identity.

@@ -16,6 +16,8 @@ Use desktop Google Chrome with **English menus** on Windows or macOS. The Mac he
 
 **Already have the extension?** [Download the Windows helper installer](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Helper.msi), run it under the Windows account you use for Chrome, then open Tab Sweep and click **Check connection**. The installer registers the helper for your account. This release has no Windows publisher signature.
 
+If version 1.1.1 shows **Connect the Mac helper** on Windows, install the Windows MSI above and click **Check connection**. The earlier store build uses the same native messaging protocol. [Windows compatibility test](https://github.com/spragginsdesigns/tab-sweep/actions/runs/48139762223)
+
 **Installing from GitHub?**
 
 1. Download the Windows ZIP above. In File Explorer, choose **Extract All** and keep the extracted folder somewhere permanent.
