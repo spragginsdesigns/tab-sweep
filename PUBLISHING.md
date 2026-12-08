@@ -12,7 +12,7 @@ Austin Spraggins publishes Tab Sweep as Spraggins Designs. The current GitHub do
 
 ## Mac helper
 
-Use a Developer ID Application certificate issued for the intended publisher and a notarytool Keychain profile for the same team. Set `TAB_SWEEP_SIGNING_IDENTITY` to the certificate’s full name and `TAB_SWEEP_NOTARY_PROFILE` to the profile name. Then run:
+Austin Spraggins is the author. LineCrush Inc provides the Developer ID Application signature for the distributed Mac helper. Use the matching team’s notarytool Keychain profile. Set `TAB_SWEEP_SIGNING_IDENTITY` to the certificate’s full name and `TAB_SWEEP_NOTARY_PROFILE` to the profile name. Then run:
 
 ```sh
 ./scripts/package-notarized.sh

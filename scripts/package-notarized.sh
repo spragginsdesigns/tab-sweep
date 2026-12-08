@@ -1,6 +1,6 @@
 #!/bin/bash
 set -euo pipefail
-: "${TAB_SWEEP_SIGNING_IDENTITY:?Set the full personal Developer ID Application certificate name.}"
+: "${TAB_SWEEP_SIGNING_IDENTITY:?Set the full Developer ID Application certificate name.}"
 : "${TAB_SWEEP_NOTARY_PROFILE:?Set the matching notarytool Keychain profile name.}"
 root=$(cd "$(dirname "$0")/.." && pwd)
 "$root/scripts/build-helper.sh"
@@ -13,5 +13,6 @@ if [[ "$(plutil -extract status raw -o - "$stage/result.plist")" != Accepted ]];
   plutil -p "$stage/result.plist" >&2
   exit 1
 fi
+echo "Apple accepted submission $(plutil -extract id raw -o - "$stage/result.plist")."
 xcrun stapler staple "$helper"
 "$root/scripts/package.sh"

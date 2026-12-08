@@ -27,7 +27,7 @@ Works with desktop Google Chrome on macOS 13 or later. The saved-group sweep use
 
 4. **Pin Tab Sweep.** In Chrome’s puzzle-piece menu, click the pin beside Tab Sweep. Click its toolbar icon to open your saved groups.
 
-This is an unpacked extension with a locally signed Mac helper. If your Mac blocks the downloaded app, you can build the helper yourself using the source install below.
+The extension loads unpacked. Starting with v1.1.1, LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID. The release includes Apple’s notarization ticket. You can also build the helper yourself using the source install below.
 
 ### Mac helper
 
