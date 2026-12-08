@@ -12,11 +12,11 @@ Use desktop Google Chrome with **English menus** on Windows or macOS. The Mac he
 
 ## Install
 
+Tab Sweep uses one Chrome extension on both platforms. If you already have it in Chrome, install the [Windows helper](#windows-helper) or [Mac helper](#mac-helper) to review and delete saved groups. The ZIP downloads above also include the extension for a manual install.
+
 ### Windows helper
 
 **Already have the extension?** [Download the Windows helper installer](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Helper.msi), run it under the Windows account you use for Chrome, then open Tab Sweep and click **Check connection**. The installer registers the helper for your account. This release has no Windows publisher signature.
-
-If version 1.1.1 shows **Connect the Mac helper** on Windows, install the Windows MSI above and click **Check connection**. The earlier store build uses the same native messaging protocol. [Windows compatibility test](https://github.com/spragginsdesigns/tab-sweep/actions/runs/48139762223)
 
 **Installing from GitHub?**
 
@@ -45,6 +45,8 @@ If version 1.1.1 shows **Connect the Mac helper** on Windows, install the Window
 The extension loads unpacked. Starting with v1.1.1, LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID. The release includes Apple’s notarization ticket. You can also build the helper yourself using the source install below.
 
 ### Mac helper
+
+**Using Windows?** The setup link in version 1.1.1 brings Windows users here too. Follow the [Windows helper instructions](#windows-helper), then return to Tab Sweep and click **Check connection**.
 
 Already have Tab Sweep in Chrome? [Download the Mac package](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip), unzip it, and double-click **Install Mac Helper.command** inside the **Tab Sweep** folder. Enable **Tab Sweep Helper** in macOS privacy settings, return to the extension, and click **Check connection**. Mac helper v1.1.2 supports both the Chrome Web Store and unpacked extension IDs. For the store version, this is the only installer you need.
 
