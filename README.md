@@ -6,13 +6,13 @@ By [Austin Spraggins · Spraggins Designs](https://www.spragginsdesigns.xyz/#tab
 
 Claude and Codex kept leaving tab groups in my Chrome bookmarks bar. Closing the tabs still left the saved groups there, and I was deleting them one by one. I made Tab Sweep so you can see what they left behind, rename the groups you want to keep, and clear the whole list when you’re done.
 
-**[Download Tab Sweep for Mac](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip)** · **[Download Tab Sweep for Windows](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Windows.zip)** · [Release notes](https://github.com/spragginsdesigns/tab-sweep/releases/latest)
+**[Add Tab Sweep to Chrome](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk)** · **[Download Tab Sweep for Mac](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip)** · **[Download Tab Sweep for Windows](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Windows.zip)** · [Release notes](https://github.com/spragginsdesigns/tab-sweep/releases/latest)
 
 Use desktop Google Chrome with **English menus** on Windows or macOS. The Mac helper supports macOS 13 and later on Apple silicon and Intel.
 
 ## Install
 
-Tab Sweep uses one Chrome extension on both platforms. If you already have it in Chrome, install the [Windows helper](#windows-helper) or [Mac helper](#mac-helper) to review and delete saved groups. The ZIP downloads above also include the extension for a manual install.
+Tab Sweep uses one Chrome extension on both platforms. Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk), then install the [Windows helper](#windows-helper) or [Mac helper](#mac-helper) to review and delete saved groups. The ZIP downloads above also include the extension for a manual install.
 
 ### Windows helper
 
