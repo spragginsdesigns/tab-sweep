@@ -25,6 +25,7 @@ async function until(read, timeout, step = 40) {
 const groupOrNull = (api, id) => api.tabGroups.get(id).catch(() => null);
 const address = tab => tab.url || tab.pendingUrl || "";
 const sameLook = (a, b) => (a.title || "") === (b.title || "") && a.color === b.color;
+const sameIds = (a, b) => a.length === b.length && a.every(id => b.includes(id));
 const MONTH = 30 * 24 * 60 * 60 * 1000;
 
 // Same name, color and exactly the same pages.
@@ -52,7 +53,8 @@ export async function listOpenGroups(api) {
 
 async function ungroupAndVerify(api, groupId, options) {
   const {closeTabs = true, keepTabIds = [], alsoClose = [], beforeUngroup, timeout = 1500} = options;
-  const tabIds = (await api.tabs.query({groupId})).map(tab => tab.id);
+  // Only the tabs the caller checked. A tab that joins the group after that keeps it alive.
+  const tabIds = options.tabIds || (await api.tabs.query({groupId})).map(tab => tab.id);
   if (beforeUngroup) await beforeUngroup(groupId);
   if (tabIds.length) await api.tabs.ungroup(tabIds);
   // Chrome removes the group, and its saved copy, when the last tab leaves it.
@@ -74,23 +76,31 @@ export async function deleteOpenGroup(api, target, options = {}) {
   if (current.shared) {
     throw new SweepError("shared", "This group is shared. Delete it from Chrome so the people in it are asked first.");
   }
-  if (!sameLook(current, target)) {
+  const tabIds = (await api.tabs.query({groupId: current.id})).map(tab => tab.id);
+  // A tab added since the review, by the person or an agent still working, was never agreed to.
+  if (!sameLook(current, target) || (target.tabIds && !sameIds(tabIds, target.tabIds))) {
     throw new SweepError("changed", "This group changed after you reviewed it. Refresh and check it again.");
   }
-  return ungroupAndVerify(api, current.id, options);
+  return ungroupAndVerify(api, current.id, {...options, tabIds});
 }
 
-// Recently closed tabs that belonged to the group, newest first, specific pages before blank ones.
+// Recently closed tabs that can bring the group back, best first. A group that closed with its
+// window left every one of its pages in that window's entry, so a closed window holding only
+// some of them belongs to a different group. Agents reuse names and localhost, so a page that
+// few closed tabs share is tried before a common one, and blank pages last.
 export function findSessionTabs(sessions, urls) {
   const wanted = new Set(urls);
+  const shared = new Map();
   const found = [];
   for (const session of sessions) {
     const tabs = session.tab ? [session.tab] : session.window?.tabs || [];
+    for (const tab of tabs) shared.set(tab.url, (shared.get(tab.url) || 0) + 1);
+    if (session.window && ![...wanted].every(url => tabs.some(tab => tab.url === url))) continue;
     for (const tab of tabs) {
-      if (tab.sessionId && wanted.has(tab.url)) found.push({sessionId: tab.sessionId, generic: GENERIC.has(tab.url)});
+      if (tab.sessionId && wanted.has(tab.url)) found.push({sessionId: tab.sessionId, url: tab.url, generic: GENERIC.has(tab.url)});
     }
   }
-  return found.sort((a, b) => a.generic - b.generic).map(tab => tab.sessionId);
+  return found.sort((a, b) => a.generic - b.generic || shared.get(a.url) - shared.get(b.url)).map(tab => tab.sessionId);
 }
 
 // Splits remembered closed groups by what can still be done with them. A remembered group with
@@ -106,8 +116,9 @@ export function reconcile(candidates, open, sessions) {
 }
 
 // Restoring one closed tab makes Chrome reopen its whole saved group, which can then be deleted.
-// Only a group that did not exist before the restore is touched, and only the tab this call
-// restored is closed, so nothing the person or another agent has open is affected.
+// Only a group that did not exist before the restore and holds exactly the remembered pages is
+// touched, and only the tab this call restored is closed, so nothing the person or another
+// agent has open is affected, and neither is a different closed group with the same name.
 export async function deleteClosedGroup(api, candidate, options = {}) {
   // Reopening a group moves focus to it. Put the person back where they were afterwards.
   const [active] = await api.tabs.query({active: true, lastFocusedWindow: true}).catch(() => []);
@@ -129,8 +140,10 @@ async function reopenAndDelete(api, candidate, options) {
     throw new SweepError("unreachable", "This group has left Chrome’s Recently closed list. Reopen it from Chrome’s Tab groups menu, then delete it here.");
   }
   const wanted = new Set(candidate.urls);
+  const pagesOf = tabs => ({title: candidate.title, color: candidate.color, urls: tabs.map(address).filter(Boolean)});
   for (const sessionId of sessionIds.slice(0, attempts)) {
     const known = new Set((await api.tabGroups.query({})).map(group => group.id));
+    const before = new Set((await api.tabs.query({})).map(tab => tab.id));
     // Chrome can reject this call after it has already restored the tab.
     const restored = await api.sessions.restore(sessionId).catch(() => null);
     const restoredId = restored?.tab?.id;
@@ -142,26 +155,46 @@ async function reopenAndDelete(api, candidate, options) {
         // Joining a group that was already open means this tab was not the closed group's.
         return known.has(tab.groupId) ? {} : {group: await groupOrNull(api, tab.groupId)};
       }
-      for (const fresh of await api.tabGroups.query({})) {
-        if (known.has(fresh.id) || !sameLook(fresh, candidate)) continue;
-        const tabs = await api.tabs.query({groupId: fresh.id});
-        if (tabs.some(tab => wanted.has(address(tab)))) return {group: fresh};
+      // Without the restored tab to follow, accept only one new group made of new tabs that
+      // hold exactly the remembered pages.
+      const fresh = [];
+      for (const group of await api.tabGroups.query({})) {
+        if (known.has(group.id) || !sameLook(group, candidate)) continue;
+        const tabs = await api.tabs.query({groupId: group.id});
+        if (tabs.every(tab => !before.has(tab.id)) && sameGroup(candidate, pagesOf(tabs))) fresh.push(group);
       }
-      return null;
+      return fresh.length === 1 ? {group: fresh[0]} : null;
     }, settle);
     const group = found?.group;
     if (!group) {
       // That closed tab came back on its own. Close it again and try the next match.
-      if (restoredId !== undefined) await api.tabs.remove(restoredId).catch(() => {});
-      continue;
+      if (restoredId !== undefined) {
+        await api.tabs.remove(restoredId).catch(() => {});
+        continue;
+      }
+      // Chrome rejected the restore, so there is no tab to follow. Close the one new loose tab
+      // that can only be ours and stop, instead of reopening more tabs blind.
+      const strays = (await api.tabs.query({})).filter(tab => !before.has(tab.id) && tab.groupId < 0 && wanted.has(address(tab)));
+      if (strays.length === 1) await api.tabs.remove(strays[0].id).catch(() => {});
+      break;
     }
-    if (group.shared || !sameLook(group, candidate)) {
-      throw new SweepError("mismatch", "Chrome reopened “" + (group.title || "Unnamed group") + "” instead. It was left open for you to check.");
+    // Chrome adds the saved tabs alongside the restored one. Wait until they have arrived.
+    const expected = candidate.urls.length + (restoredId === undefined ? 0 : 1);
+    let members = [];
+    await until(async () => {
+      members = await api.tabs.query({groupId: group.id});
+      return members.length >= expected && sameGroup(candidate, pagesOf(members));
+    }, settle);
+    const copy = restoredId !== undefined && members.every(tab => tab.id === restoredId);
+    // Two closed groups can share a name, a color and a page. Only the remembered pages prove
+    // which one Chrome reopened.
+    if (group.shared || !sameLook(group, candidate) || (!copy && !sameGroup(candidate, pagesOf(members)))) {
+      throw new SweepError("mismatch", "Chrome reopened “" + (group.title || "Unnamed group") + "” with different pages. It was left open for you to check.");
     }
-    const members = await api.tabs.query({groupId: group.id});
-    const whole = restoredId === undefined || members.some(tab => tab.id !== restoredId);
-    const outcome = await ungroupAndVerify(api, group.id, {...options, closeTabs: true, alsoClose: restoredId === undefined ? [] : [restoredId]});
-    if (whole) return outcome;
+    const outcome = await ungroupAndVerify(api, group.id, {
+      ...options, closeTabs: true, tabIds: members.map(tab => tab.id), alsoClose: restoredId === undefined ? [] : [restoredId]
+    });
+    if (!copy) return outcome;
     // Only the restored tab came back, in a new group of its own: the saved group did not
     // reopen. That new group is deleted again above. Where the window stayed open, Chrome
     // had already deleted the saved group when its tabs closed.

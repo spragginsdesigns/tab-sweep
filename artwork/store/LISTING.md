@@ -75,7 +75,7 @@ Requested when the person turns on closed group cleanup. Chrome has no API for a
 
 ### sessions justification (optional permission)
 
-Requested together with tabs. The extension reads Recently closed and restores one tab of a closed group, which makes Chrome reopen that saved group so the extension can delete it. It restores nothing else.
+Requested together with tabs. The extension reads Recently closed and restores one tab of a closed group, which makes Chrome reopen that saved group so the extension can delete it. It checks the reopened group’s pages against its note and deletes only an exact match.
 
 ### nativeMessaging justification
 
@@ -128,11 +128,10 @@ No helper or login is needed. Use a fresh Chrome profile. Open Tab Sweep and cli
 ## Store images
 
 - Store icon (128 × 128) [store-icon.png](../../extension/icons/128.png)
-The three gallery screenshots still show version 1.2 and need to be captured again from the 2.0 page before upload.
 
 - Screenshot 1 · Review (1280 × 800) [01-review.jpg](01-review.jpg)
 - Screenshot 2 · Rename (1280 × 800) [02-rename.jpg](02-rename.jpg)
-- Screenshot 3 · Sweep (1280 × 800) [03-sweep.jpg](03-sweep.jpg)
+- Screenshot 3 · Automatic cleanup (1280 × 800) [03-sweep.jpg](03-sweep.jpg)
 - Small promo tile (440 × 280) [promo-v2.png](promo-v2.png)
 - Marquee promo tile (1400 × 560) [marquee.png](marquee.png)
 

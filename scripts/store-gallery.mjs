@@ -1,0 +1,110 @@
+#!/usr/bin/env node
+// Captures the three Chrome Web Store gallery images (1280 × 800) from the real
+// extension pages, in headless Chrome for Testing with a throwaway profile and
+// fictional groups. Needs the browser test dependencies:
+//   npm install --prefix tests/e2e && node scripts/store-gallery.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { ensureChrome, launch, makeTempRoot, prepareExtension, REPO, sleep } from '../tests/e2e/lib/browser.mjs';
+import { clickPrimary, closeWindow, makeGroup, openSweep, SETTLE_MS, waitMode } from '../tests/e2e/lib/helpers.mjs';
+
+const OUT = path.join(REPO, 'artwork', 'store');
+const VIEW = { width: 760, height: 760, deviceScaleFactor: 2 };
+const icon = fs.readFileSync(path.join(REPO, 'extension', 'icons', '128.png')).toString('base64');
+
+const frames = {
+  '01-review.jpg': {
+    headline: 'See what your agent left behind.',
+    body: 'Open groups, and the ones Chrome kept saved after their window closed, in one list.',
+    cream: true,
+  },
+  '02-rename.jpg': {
+    headline: 'Give that group a useful name.',
+    body: 'Turn a temporary session name into something you’ll recognize when you pick up the work again.',
+  },
+  '03-sweep.jpg': {
+    headline: 'Stop the pile from forming.',
+    body: 'Name the groups your agents open. Tab Sweep deletes them through Chrome itself, about a second after they close.',
+  },
+};
+
+const compose = ({ headline, body, cream }, shot) => `<!doctype html><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1280px; height: 800px; display: flex; font-family: Geist, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; overflow: hidden; }
+  .copy { width: 550px; padding: 56px 38px 46px 52px; display: flex; flex-direction: column; color: #fff; background: linear-gradient(170deg, ${cream ? '#2c2560, #1c1a3c' : '#3c3463, #272246'}); }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 680; letter-spacing: -.035em; color: ${cream ? '#fff1d6' : '#fff'}; }
+  .brand img { width: 40px; height: 40px; border-radius: 9px; }
+  h1 { margin-top: auto; font-size: 69px; line-height: 1.04; font-weight: 720; letter-spacing: -.055em; color: ${cream ? '#fff1d6' : '#fff'}; }
+  p { margin: 30px 0 auto; max-width: 400px; font-size: 22.5px; line-height: 1.5; letter-spacing: -.01em; color: ${cream ? '#dcd6f5' : '#fff'}; }
+  footer { display: flex; justify-content: space-between; padding-top: 18px; border-top: 1px solid #ffffff55; font-size: 14.5px; color: #e3def5; }
+  .stage { flex: 1; display: grid; place-items: center; background: ${cream ? 'linear-gradient(135deg, #c4bade, #e6ddd6 55%, #bcd3c8)' : 'linear-gradient(135deg, #5a4a72, #5c4d49 55%, #58786c)'}; }
+  .stage img { width: 656px; height: 656px; border-radius: 22px; border: 1px solid ${cream ? '#3a3b4a' : '#b9b3a4'}; box-shadow: 0 26px 60px -22px #14122c99; }
+</style>
+<div class="copy">
+  <div class="brand"><img src="data:image/png;base64,${icon}" alt="">Tab Sweep</div>
+  <h1>${headline}</h1>
+  <p>${body}</p>
+  <footer><span>Spraggins Designs</span><span>Chrome for Mac, Windows and Linux</span></footer>
+</div>
+<div class="stage"><img src="data:image/png;base64,${shot}" alt=""></div>`;
+
+const root = makeTempRoot();
+const ctx = await launch({ exe: ensureChrome(), udd: path.join(root, 'profile'), ext: prepareExtension(root) });
+try {
+  const color = (group, value) => ctx.sw(async (a) => chrome.tabGroups.update(a.id, { color: a.value }), { id: group.gid, value });
+  await color(await makeGroup(ctx, { title: 'Claude Code · Checkout review', tabs: 3 }), 'purple');
+  await color(await makeGroup(ctx, { title: 'Research · Pricing page', tabs: 2 }), 'cyan');
+  const closed = [
+    ['Codex · Flaky tests', 'blue', 2],
+    ['OpenCode · Dark mode', 'green', 4],
+  ];
+  for (const [title, value, tabs] of closed) {
+    const group = await makeGroup(ctx, { title, tabs, newWindow: true });
+    await color(group, value);
+    await sleep(SETTLE_MS);
+    await closeWindow(ctx, group.windowId);
+    await sleep(SETTLE_MS);
+  }
+
+  const page = await openSweep(ctx);
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
+  await page.setViewport(VIEW);
+  const shoot = async () => {
+    // The frame is square, so trim the page's top margin to keep its last control in view.
+    await page.addStyleTag({ content: 'main { margin-top: 34px !important; }' });
+    await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
+    await sleep(250);
+    return page.screenshot({ type: 'png', encoding: 'base64' });
+  };
+  const shots = {};
+
+  shots['01-review.jpg'] = await shoot();
+
+  await page.goto(ctx.origin + 'rename.html');
+  await page.waitForSelector('#editor:not([hidden])');
+  const value = await page.$eval('#group', (select) => [...select.options].find((o) => o.textContent.includes('Checkout review')).value);
+  await page.select('#group', value);
+  await page.$eval('#name', (input) => { input.value = ''; });
+  await page.type('#name', 'Checkout · Release checklist');
+  shots['02-rename.jpg'] = await shoot();
+
+  await page.goto(ctx.origin + 'sweep.html');
+  await waitMode(page, ['ready'], 15000, 'after returning from rename');
+  await page.select('#auto', 'match');
+  await page.type('#match', 'Claude, Codex, OpenCode');
+  await page.$eval('#match', (input) => input.dispatchEvent(new Event('change', { bubbles: true })));
+  await page.click('#selectAll');
+  await clickPrimary(page);
+  shots['03-sweep.jpg'] = await shoot();
+
+  const board = await ctx.browser.newPage();
+  await board.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
+  for (const [name, frame] of Object.entries(frames)) {
+    await board.setContent(compose(frame, shots[name]), { waitUntil: 'load' });
+    await board.screenshot({ path: path.join(OUT, name), type: 'jpeg', quality: 92 });
+    console.log(path.join(OUT, name));
+  }
+} finally {
+  await ctx.quit();
+  fs.rmSync(root, { recursive: true, force: true });
+}
