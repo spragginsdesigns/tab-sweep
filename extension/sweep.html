@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Tab Sweep</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="review.css">
+  <script type="module" src="sweep.js"></script>
+</head>
+<body data-mode="loading">
+  <main>
+    <header>
+      <div class="brand"><img src="icons/48.png" width="29" height="29" alt="">Tab Sweep</div>
+      <nav aria-label="Group actions"><a href="rename.html">Rename groups</a><button id="refresh" class="refresh" disabled><span aria-hidden="true">↻</span> Refresh</button></nav>
+    </header>
+    <section class="sheet" aria-labelledby="heading">
+      <div class="cover">
+        <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
+        <h1 id="heading">Tab groups</h1>
+        <p id="summary">Reading this Chrome profile…</p>
+      </div>
+      <div id="setup" class="rename-body" hidden>
+        <button class="primary" id="allow">Allow tab group access</button>
+        <p class="hint">Tab Sweep deletes groups through Chrome itself. It does not open menus or use your pointer.</p>
+      </div>
+      <div id="lists" hidden>
+        <label class="pick all"><input type="checkbox" id="selectAll"> <span>Select all</span></label>
+        <h2 id="openHeading">Open now</h2>
+        <ul id="open" aria-labelledby="openHeading"></ul>
+        <p id="openEmpty" class="empty" hidden>No groups are open.</p>
+        <h2 id="closedHeading">Closed, still saved in Chrome</h2>
+        <ul id="closed" aria-labelledby="closedHeading"></ul>
+        <p id="closedEmpty" class="empty" hidden>No closed groups to delete.</p>
+        <div id="closedSetup" class="empty" hidden>
+          <p>Chrome keeps a group saved after its window closes. Tab Sweep can delete those too if it can match them with your recently closed tabs.</p>
+          <button id="allowClosed" class="quiet">Allow closed group cleanup</button>
+        </div>
+        <div id="unreachable" class="empty" hidden>
+          <p id="unreachableText"></p>
+          <button id="forget" class="quiet">Forget these</button>
+        </div>
+      </div>
+      <div id="notice" hidden></div>
+      <div id="foot" class="foot" hidden>
+        <label class="pick"><input type="checkbox" id="closeTabs" checked> <span>Close the tabs of open groups too</span></label>
+        <p id="effect"></p>
+        <button id="primary" class="primary" disabled>Delete groups</button>
+      </div>
+    </section>
+    <section id="rules" class="sheet rules" aria-labelledby="rulesHeading" hidden>
+      <h2 id="rulesHeading">When a group closes</h2>
+      <label for="auto" class="sr">What Tab Sweep does when a group closes</label>
+      <select id="auto">
+        <option value="off">Keep it saved until I delete it here</option>
+        <option value="match">Delete it if its name contains…</option>
+        <option value="all">Delete every group as it closes</option>
+      </select>
+      <label for="match" class="sr">Names to delete, separated by commas</label>
+      <input id="match" type="text" autocomplete="off" placeholder="Claude, Codex" hidden>
+      <p id="rulesHint" class="hint"></p>
+    </section>
+    <p class="older">Groups closed before Tab Sweep could see them are out of reach for extensions. <a href="review.html">Clear those through Chrome’s menu</a>, which needs the desktop helper.</p>
+    <p id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
+    <footer class="credit">
+      <a href="https://www.spragginsdesigns.xyz/#tab-sweep" target="_blank" rel="noopener noreferrer">Austin Spraggins · Spraggins Designs</a>
+      <a href="https://www.spragginsdesigns.xyz/privacy/tab-sweep" target="_blank" rel="noopener noreferrer">Privacy</a>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,18 +1,20 @@
 {
   "manifest_version": 3,
   "name": "Tab Sweep",
-  "version": "1.2.0",
-  "description": "Review and delete saved Chrome tab groups on Windows and macOS, and rename the groups you keep.",
+  "version": "2.0.0",
+  "description": "Delete the saved Chrome tab groups that coding agents leave behind, automatically or in one click, and rename the ones you keep.",
   "permissions": [
-    "nativeMessaging"
+    "nativeMessaging",
+    "storage"
   ],
   "incognito": "not_allowed",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvtT0Z6RfN31bAGAT6mObDMisu5CGD8L2S+A5pG/rbVdbEttOkwj0I0fNXblvaQHb/pD3XahFKo++lvkVGj6s84zmr/2OGE2GYjoAXn0h355Xc0H70L+FPh9tmL9vLWe5S42gXJdK7+PbxBGLi39EC/Iy676HJVhyH5ydx/TiMV6w5UvIWecg89y6KhEWlOR7ntwS8O+mODjEQXRmfRkFQ0yyc2yo5LZC7OANeZldv7FH/dlmgIXMkBvr+e6OVDnw5LLyyin1L3Ca0XWQFxSLj6Aa7LkasDjmQaKc+aD1040cPmkROptDAscem/BDivlM53Cn8Rnaow8DYdPJLCLpnQIDAQAB",
   "action": {
-    "default_title": "Review saved tab groups"
+    "default_title": "Clean up tab groups"
   },
   "background": {
-    "service_worker": "launch.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "icons": {
     "16": "icons/16.png",
@@ -22,7 +24,9 @@
   },
   "minimum_chrome_version": "116",
   "optional_permissions": [
-    "tabGroups"
+    "tabGroups",
+    "tabs",
+    "sessions"
   ],
   "homepage_url": "https://www.spragginsdesigns.xyz/#tab-sweep"
 }

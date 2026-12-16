@@ -1,29 +1,29 @@
 # Chrome Web Store listing
 
-Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 1.2.0. Windows helper: 1.2.0. Mac helper: 1.1.2.
+Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.0.0. The optional helpers are unchanged: Windows 1.2.0, Mac 1.1.2.
 
 ## Store listing
 
 ### Description
 
-Review, rename, and clear the saved Chrome tab groups left behind after a coding session on Windows or Mac.
+Delete the saved Chrome tab groups left behind after a coding session, by hand or automatically, and rename the ones you keep.
 
-Claude Code, Codex, and OpenCode can open a Chrome group to test a checkout, reproduce a bug, or check a layout. The work ends, but the group can stay in your bookmarks bar even after you close its tabs. Tab Sweep puts those saved groups in one list.
+Claude Code, Codex, and OpenCode can open a Chrome group to test a checkout, reproduce a bug, or check a layout. The work ends, but Chrome keeps the group saved in your bookmarks bar even after its window closes. Tab Sweep cleans them up.
 
-Open Tab Sweep from the toolbar to see every saved group in the current Chrome profile, including closed groups and groups you created yourself. If you’re keeping your groups, choose Rename groups to give an open group a useful name. To rename a closed group, reopen it from Chrome’s Tab groups menu first.
+Open Tab Sweep from the toolbar to see your tab groups. Tick the ones you’re done with and click Delete. Tab Sweep removes each group through Chrome itself. It doesn’t open menus or use your pointer, and it needs no helper app.
 
-When you’re ready to clear the entire list, choose Delete all and keep the review window in front. Tab Sweep checks each deletion against Chrome. The sweep includes every group shown, including groups you’ve renamed. Chrome closes their open tabs and can sync the deletions to your other devices.
+Chrome keeps a group saved after its window closes. Allow closed group cleanup and Tab Sweep remembers each group that closes, lists it for you, and deletes it on request. Chrome reopens the group for an instant so it can be removed.
 
-Setup on Windows
-1. Install the Chrome extension. Download Tab-Sweep-Helper.msi from the Tab Sweep GitHub release.
-2. Run the installer in the same Windows account as Chrome. Open the extension and click Check connection.
+To stop the pile from forming, choose the names your agents use, such as Claude or Codex. Tab Sweep then deletes those groups about a second after they close. You can also delete every group as it closes.
 
-Setup on Mac
-1. Install the extension and open it from the Chrome toolbar.
-2. Follow Get the Mac helper. Unzip the download and double-click Install Mac Helper.command.
-3. Enable Tab Sweep Helper in macOS Accessibility settings, return to Chrome, and click Check connection.
+If you’re keeping a group, choose Rename groups to give an open group a useful name.
 
-Use desktop Chrome with English menus on Windows or macOS 13 and later. The Mac helper supports Apple silicon and Intel. Group names are processed locally. Tab Sweep is free, open source, and works without an account.
+Good to know
+• With tab group sync on, a deletion also applies on your other devices.
+• Shared groups are left alone.
+• Chrome only lets extensions reach its 25 most recently closed tabs. Groups that closed before Tab Sweep was watching can be reopened from Chrome’s Tab groups menu and deleted in one click, or cleared in bulk with the optional desktop helper for Windows and Mac.
+
+Group names and page addresses are processed on your device. Tab Sweep is free, open source, and works without an account.
 
 Built by Austin Spraggins at Spraggins Designs.
 
@@ -59,15 +59,27 @@ Optional. This field accepts a YouTube URL. The gallery also works on its own.
 
 ### Single purpose
 
-Help people manage the saved Chrome tab groups in their current profile on Windows or macOS by reviewing the list, renaming an open group, or clearing all reviewed groups on request.
+Help people clean up the Chrome tab groups in their current profile by reviewing open and recently closed groups, deleting the ones they choose or name in a rule, and renaming an open group.
 
-### nativeMessaging justification
+### storage justification
 
-The extension connects to the locally installed com.tabsweep.helper native host. Chrome’s tabGroups API exposes open groups. The helper uses Windows UI Automation or macOS Accessibility to read Chrome’s English Tab groups menu, including closed saved groups, and operates Delete group only after the user clicks Delete all. It verifies each deletion against the reviewed list. Group titles and progress travel locally between the extension and helper.
+Stores the person’s automatic-deletion rule and a local note of each open group (name, color and page addresses), so a group can be matched after it closes. Nothing is synced or transmitted.
 
 ### tabGroups justification (optional permission)
 
-Requested when the user chooses to rename a group. The extension lists open groups, shows their color and position to distinguish duplicate names, updates the selected group by ID, and reads back its new name. The sweep works without this optional permission.
+Requested the first time the person opens Tab Sweep. The extension lists open groups, removes the groups the person selects by ungrouping their tabs, and renames a selected group by ID.
+
+### tabs justification (optional permission)
+
+Requested when the person turns on closed group cleanup. Chrome has no API for a closed tab group. The extension reads the page addresses of grouped tabs so it can find a closed group’s tab in Chrome’s Recently closed list. Addresses are compared on the device and never transmitted.
+
+### sessions justification (optional permission)
+
+Requested together with tabs. The extension reads Recently closed and restores one tab of a closed group, which makes Chrome reopen that saved group so the extension can delete it. It restores nothing else.
+
+### nativeMessaging justification
+
+Used only by the optional helper page. It connects to the locally installed com.tabsweep.helper native host, which uses Windows UI Automation or macOS Accessibility to operate Chrome’s English Tab groups menu and delete saved groups that closed before the extension could see them. It runs only after the person opens that page and clicks Delete all. Group titles and progress travel locally between the extension and helper. Everyday use never contacts the helper.
 
 ### Remote code
 
@@ -79,7 +91,7 @@ All extension JavaScript ships in the uploaded package. Both native helpers are 
 
 ### Data collection categories
 
-Leave all collection categories unchecked. Tab Sweep processes group names and group metadata locally in memory. Spraggins Designs receives no group data, browsing history, page content, or telemetry.
+Leave all collection categories unchecked. Tab Sweep processes group names, colors and the page addresses of grouped tabs locally and keeps its notes in the extension’s storage on the device. Spraggins Designs receives no group data, browsing history, page content, or telemetry.
 
 ### Data use certifications
 
@@ -111,11 +123,13 @@ No sign-in is required. Leave the username and password fields empty.
 
 ### Additional instructions
 
-Use a fresh signed-out Chrome profile with English menus. Get the helper at https://github.com/spragginsdesigns/tab-sweep/releases/latest. Windows: run Tab-Sweep-Helper.msi. Mac: unzip, run Install Mac Helper.command and enable Accessibility. Create two disposable groups and close one. Open Tab Sweep and verify both appear. Rename the open group. Click Delete all 2 groups and keep Chrome in front. Refresh and verify the list is empty. No login required.
+No helper or login is needed. Use a fresh Chrome profile. Open Tab Sweep and click Allow tab group access, then Allow closed group cleanup. Create two named tab groups. Move one to its own window and close that window. In Tab Sweep the open group is under Open now and the closed one under Closed, still saved in Chrome. Click Select all, then Delete 2 groups. Both disappear from Chrome’s Tab groups menu.
 
 ## Store images
 
 - Store icon (128 × 128) [store-icon.png](../../extension/icons/128.png)
+The three gallery screenshots still show version 1.2 and need to be captured again from the 2.0 page before upload.
+
 - Screenshot 1 · Review (1280 × 800) [01-review.jpg](01-review.jpg)
 - Screenshot 2 · Rename (1280 × 800) [02-rename.jpg](02-rename.jpg)
 - Screenshot 3 · Sweep (1280 × 800) [03-sweep.jpg](03-sweep.jpg)
@@ -124,11 +138,14 @@ Use a fresh signed-out Chrome profile with English menus. Get the helper at http
 
 ## Full reviewer walkthrough
 
-Use a fresh, signed-out Chrome profile with English menus on Windows or macOS 13+. Only use disposable groups in this profile. No account or payment is required.
+Use a fresh Chrome profile on any desktop platform. Only use disposable groups in this profile. No account, payment or helper is required.
 
-1. Install the supplied extension and open https://github.com/spragginsdesigns/tab-sweep/releases/latest. On Windows, run Tab-Sweep-Helper.msi and go to step 2. On Mac, download and unzip Tab-Sweep-Mac.zip. In the Tab Sweep folder, run Install Mac Helper.command. Enable Tab Sweep Helper under System Settings > Privacy & Security > Accessibility (Device Control and Data Access on some macOS versions).
-2. Create two named saved tab groups. Close one group using Chrome’s Close group action. Keep the other open. Click the extension’s toolbar icon, then Check connection or Refresh. Both groups should appear.
-3. Click Rename groups, allow optional tab group access, select the open group, and save a new name. Return to the saved list and verify the new name.
-4. Ensure only your two test groups are listed. Click Delete all 2 groups. Keep the review window in front. Expect All groups deleted and an empty Chrome Tab groups menu. Refresh to verify the empty state. Both groups are included even if one was renamed. An unrelated, ungrouped tab stays open.
+1. Install the supplied extension and click its toolbar icon. Click Allow tab group access and approve Chrome’s prompt. Click Allow closed group cleanup and approve Chrome’s prompt.
+2. Create two named tab groups, QA open and QA closed. Drag QA closed into its own window and close that window. Chrome’s Tab groups menu still lists both.
+3. Return to Tab Sweep and click Refresh. QA open appears under Open now, unticked. QA closed appears under Closed, still saved in Chrome, ticked.
+4. Click Rename groups, select QA open, and save a new name. Click Back to Tab Sweep and verify the new name.
+5. Click Select all, then Delete 2 groups. A window opens and closes at once while Chrome removes the closed group. Expect “2 groups deleted” and an empty Tab groups menu. An unrelated, ungrouped tab stays open.
+6. Automatic deletion: under When a group closes, choose Delete it if its name contains… and enter QA. Create a group named QA auto in its own window and close the window. Within a few seconds it is gone from Chrome’s Tab groups menu.
+7. Optional helper: the link at the bottom of Tab Sweep opens the helper page, which needs the helper from https://github.com/spragginsdesigns/tab-sweep/releases/latest. It is unchanged from version 1.2.0.
 
 Source and support: https://github.com/spragginsdesigns/tab-sweep

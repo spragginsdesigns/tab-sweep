@@ -1,0 +1,16 @@
+{
+  "name": "tab-sweep-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests for the Tab Sweep extension against Chrome's saved tab group store.",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "classic-level": "^3.0.0",
+    "puppeteer-core": "^26.2.0"
+  }
+}

@@ -2,15 +2,20 @@ Tab Sweep for Windows 10 and 11
 Austin Spraggins · Spraggins Designs
 
 1. Extract the entire ZIP to a folder you plan to keep.
-2. Double-click Tab-Sweep-Helper.msi. This installs the local helper for your Windows account.
-3. If Tab Sweep is already in Chrome, click its toolbar icon and then Check connection or Refresh.
-   To install from this ZIP, visit chrome://extensions, turn on Developer mode, click Load unpacked,
-   and select the extracted extension folder that contains manifest.json. Pin Tab Sweep to the toolbar.
+2. To install the extension from this ZIP, visit chrome://extensions, turn on Developer mode,
+   click Load unpacked, and select the extracted extension folder that contains manifest.json.
+   Pin Tab Sweep to the toolbar.
+3. Optional: double-click Tab-Sweep-Helper.msi to install the local helper for your Windows account.
 
-Use desktop Google Chrome with English menus. Click the toolbar icon to review open and closed
-saved groups. Rename groups changes an open group's name. Delete all clears every group listed,
-including renamed groups. Chrome closes their tabs and may sync deletions to other devices.
-Keep the review window in front and let the helper operate Chrome's menus until it finishes.
+Click the toolbar icon to see your tab groups. Tick the ones you are done with and click Delete.
+Tab Sweep deletes them through Chrome itself and does not use your pointer or Chrome's menus.
+Allow closed group cleanup to also delete groups after their window closes, by hand or
+automatically by name. Chrome may sync deletions to other devices.
+
+The helper is only for clearing an old backlog of saved groups that closed before Tab Sweep could
+see them. Open it from the link at the bottom of Tab Sweep. It needs desktop Google Chrome with
+English menus, operates Chrome's Tab groups menu and moves the pointer while it runs, so keep the
+review window in front until it finishes.
 
 Uninstall Tab Sweep Helper in Windows Settings > Apps > Installed apps. Remove Tab Sweep from
 chrome://extensions to remove the browser extension. The helper uses Windows UI Automation,
