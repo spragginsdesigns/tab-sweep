@@ -1,6 +1,6 @@
 # Store artwork
 
-Both promotional images were generated with the built-in OpenAI ImageGen tool, then sized for the Chrome Web Store. The three gallery images show the shipped extension interface in Chrome with fictional group names. The completion screen uses a simulated helper response.
+Both promotional images were generated with the built-in OpenAI ImageGen tool, then sized for the Chrome Web Store. The three gallery images are captured from the shipped extension pages by `node scripts/store-gallery.mjs`, which runs them in Chrome for Testing with a throwaway profile and fictional group names, then sets each capture beside its headline.
 
 ## Marquee · 1400 × 560
 

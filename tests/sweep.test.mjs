@@ -186,9 +186,55 @@ test("finds a group's closed tabs as loose entries and inside closed windows", (
     {lastModified: 2, window: {sessionId: "w", tabs: [{sessionId: "s2", url: "about:blank"}, {sessionId: "s3", url: "https://a.test/"}]}},
     closedTab("s4", "https://b.test/")
   ];
-  assert.deepEqual(findSessionTabs(sessions, ["https://a.test/", "https://b.test/"]), ["s3", "s4"]);
-  assert.deepEqual(findSessionTabs(sessions, ["about:blank", "https://b.test/"]), ["s4", "s2"]);
+  assert.deepEqual(findSessionTabs(sessions, ["about:blank", "https://a.test/"]), ["s3", "s2"]); // blank pages last
+  // A closed window holding only some of the group's pages closed with a different group.
+  assert.deepEqual(findSessionTabs(sessions, ["https://a.test/", "https://b.test/"]), ["s4"]);
   assert.deepEqual(findSessionTabs(sessions, ["https://nowhere.test/"]), []);
+});
+
+const closedWindow = (id, urls) => ({lastModified: 1, window: {sessionId: id, tabs: urls.map((url, index) => ({sessionId: id + index, url}))}});
+
+test("picks its own closed tab when two closed groups share a name and a page", async () => {
+  const {api, state} = chrome();
+  const local = "http://localhost:3000/";
+  // The other group closed more recently, so its localhost tab is listed first.
+  state.sessions = [closedWindow("b", [local, "https://docs-b.test/"]), closedWindow("a", [local, "https://docs-a.test/"])];
+  assert.deepEqual(findSessionTabs(state.sessions, [local, "https://docs-a.test/"]), ["a1", "a0"]);
+  state.restores = {a1: {group: {title: "Claude", color: "blue"}, urls: ["https://docs-a.test/", local, "https://docs-a.test/"]}};
+  const outcome = await deleteClosedGroup(api, closed("Claude", [local, "https://docs-a.test/"]), fast);
+  assert.equal(outcome.status, "deleted");
+  assert.deepEqual(state.calls.filter(call => call.startsWith("restore")), ["restore:a1"]);
+});
+
+test("leaves a reopened group with the same name but different pages open", async () => {
+  const {api, state} = chrome();
+  const local = "http://localhost:3000/";
+  state.sessions = [closedTab("s1", local)];
+  state.restores = {s1: {group: {title: "Claude", color: "blue"}, urls: [local, local, "https://docs-b.test/"]}};
+  await assert.rejects(deleteClosedGroup(api, closed("Claude", [local, "https://docs-a.test/"]), fast), {code: "mismatch"});
+  assert.equal(state.saved.size, 1);
+  assert.equal(state.tabs.size, 3);
+  assert.ok(!state.calls.includes("ungroup"));
+});
+
+test("leaves an open group that gained a tab after it was reviewed", async () => {
+  const {api, state, group} = chrome();
+  group(4, "Claude", ["https://a.test/"]);
+  const [target] = await listOpenGroups(api);
+  state.tabs.set(99, {id: 99, groupId: 4, url: "https://still-working.test/", windowId: 1});
+  await assert.rejects(deleteOpenGroup(api, target), {code: "changed"});
+  assert.deepEqual(state.calls, []);
+  assert.equal(state.tabs.size, 2);
+});
+
+test("after a rejected restore, closes the one loose tab it reopened and stops", async () => {
+  const {api, state} = chrome();
+  state.tabs.set(1, {id: 1, groupId: -1, url: "https://a.test/", windowId: 1}); // the person's own tab, same page
+  state.sessions = [closedTab("s1", "https://a.test/"), closedTab("s2", "https://a.test/")];
+  state.restores = {s1: {urls: ["https://a.test/"], rejects: true}, s2: {urls: ["https://a.test/"], rejects: true}};
+  await assert.rejects(deleteClosedGroup(api, closed("Agent", ["https://a.test/"]), fast), {code: "missing"});
+  assert.deepEqual([...state.tabs.keys()], [1]);
+  assert.deepEqual(state.calls.filter(call => call.startsWith("restore")), ["restore:s1"]);
 });
 
 test("sorts remembered groups into hidden, reachable and out of reach", () => {

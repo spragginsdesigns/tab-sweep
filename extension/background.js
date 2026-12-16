@@ -45,15 +45,22 @@ async function snapshot() {
   if (!chrome.tabGroups) return;
   const {live = {}, ...stored} = await chrome.storage.local.get(null);
   const open = await listOpenGroups(chrome);
+  let changed = false;
   for (const group of open) {
-    live[group.id] = {title: group.title, color: group.color, windowId: group.windowId, tabIds: group.tabIds, urls: group.urls};
+    const entry = {title: group.title, color: group.color, windowId: group.windowId, tabIds: group.tabIds, urls: group.urls};
+    // Storage hands keys back in its own order, so compare field by field.
+    changed ||= !live[group.id] || Object.keys(entry).some(field => String(live[group.id][field]) !== String(entry[field]));
+    live[group.id] = entry;
   }
   // Chrome restored the last session, so a group that was open at quit is open again.
   const restored = Object.entries(stored)
     .filter(([name, value]) => name.startsWith("closed:") && value.via === "quit" && open.some(group => sameGroup(group, value)))
     .map(([name]) => name);
   if (restored.length) await chrome.storage.local.remove(restored);
+  if (!changed && !restored.length) return;
   await chrome.storage.local.set({live});
+  // An open review page shows tab counts, and a group is only deleted as it was reviewed.
+  refreshPages();
 }
 
 async function remember(candidate) {
@@ -142,6 +149,10 @@ chrome.runtime.onInstalled.addListener(() => enqueue(snapshot));
 chrome.permissions.onAdded.addListener(() => { attach(); enqueue(snapshot); });
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
   if (change.groupId !== undefined || (change.url && tab.groupId >= 0)) enqueue(snapshot);
+});
+// A tab closed out of a group changes what that group holds, in Chrome's saved copy too.
+chrome.tabs.onRemoved.addListener((id, removal) => {
+  if (!removal.isWindowClosing) enqueue(snapshot);
 });
 chrome.windows.onCreated.addListener(window => {
   if (window.type === "normal") setTimeout(() => enqueue(sweepWaiting), 1500);

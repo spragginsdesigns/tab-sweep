@@ -23,3 +23,4 @@ Scenarios:
 | S6 | A group saved before a full restart is listed in `#closed` and deleted |
 | S7 | With nothing ticked, `#primary` is disabled and the store is unchanged |
 | S8 | A group whose tabs are closed in a window that stays open is deleted by Chrome itself; the page reports it as already gone and leaves no copy, tab or `closed:` key behind |
+| S9 | Two closed groups share a name, a color and a page. Deleting the older one removes that group from the store and leaves the newer one saved, remembered and still deletable |

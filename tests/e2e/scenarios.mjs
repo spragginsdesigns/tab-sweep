@@ -1,7 +1,7 @@
 // Scenarios. Each receives `t`: { ctx (live browser session), udd (profile dir),
 // relaunch() (quit fully and relaunch the same profile), log(...) }.
 // Every scenario asserts on Chrome's saved tab group STORE, not only on the DOM.
-import { formatStore, storeGroups } from './lib/store.mjs';
+import { formatStore, readStore, storeGroups } from './lib/store.mjs';
 import {
   SETTLE_MS,
   check,
@@ -195,6 +195,69 @@ export const scenarios = {
     check(tabsAfter === tabsBefore - 2 + 1, `the reopened tab should be closed again: ${tabsBefore} tabs before, ${tabsAfter} after (sweep.html adds one)`);
     const left = closedKeys(await storageAll(t.ctx));
     check(left.length === 0, `closed: keys left behind: ${JSON.stringify(left)}`);
+  },
+
+  // Two closed groups with the same name and color that share a page, as agents leave behind.
+  // Deleting the older one must delete that one, not the newer group Chrome lists first.
+  async S9(t) {
+    const page = await openSweep(t.ctx);
+    const baseline = await normalWindowCount(t.ctx);
+    const url = (text) => 'data:text/html,' + encodeURIComponent(`<title>${text}</title><p>${text}</p>`);
+    const shared = url('Twin shared page');
+    const twin = async (own) => {
+      const made = await t.ctx.sw(async (urls) => {
+        const win = await chrome.windows.create({ url: urls[0], focused: false });
+        const second = await chrome.tabs.create({ windowId: win.id, url: urls[1], active: false });
+        const gid = await chrome.tabs.group({ tabIds: [win.tabs[0].id, second.id], createProperties: { windowId: win.id } });
+        await chrome.tabGroups.update(gid, { title: 'Twin', color: 'blue' });
+        return { windowId: win.id };
+      }, [shared, url(own)]);
+      await sleep(SETTLE_MS);
+      await closeWindow(t.ctx, made.windowId);
+      await sleep(SETTLE_MS);
+    };
+    await twin('Twin older page');
+    await twin('Twin newer page');
+    const twins = async () => {
+      const records = await readStore(t.udd);
+      const guids = records.filter((r) => r.kind === 'group' && r.title === 'Twin').map((r) => r.guid);
+      // A saved tab names its group in field 2.5.1.
+      const has = (text) => records.some((r) => r.kind === 'tab' && guids.some((g) => r.fields.includes('2.5.1=' + g)) &&
+        r.fields.some((f) => f.includes(encodeURIComponent(text))));
+      return { count: guids.length, older: has('Twin older page'), newer: has('Twin newer page') };
+    };
+    let saved;
+    check(await waitFor(async () => (saved = await twins()).count === 2, { timeout: 6000, interval: 300 }), `precondition: two saved Twin groups, got ${JSON.stringify(saved)}`);
+    const stored = await storageAll(t.ctx);
+    const keyOf = (text) => closedKeys(stored).find((k) => stored[k].urls.some((u) => u.includes(encodeURIComponent(text))));
+    const older = keyOf('Twin older page');
+    const newer = keyOf('Twin newer page');
+    check(older && newer && older !== newer, `both twins should be remembered separately: ${JSON.stringify(closedKeys(stored))}`);
+    await page.click('#refresh');
+    await waitClosedRow(page, 'Twin');
+    // Closed rows start ticked. Untick the newer twin so only the older one is deleted.
+    const box = `#closed > li[data-key="${newer.slice('closed:'.length)}"] input[type=checkbox]`;
+    // Find and click in one step: a click on a row the list has just replaced changes nothing.
+    const tick = () => page.evaluate((selector) => document.querySelector(selector).click(), box);
+    await tick();
+    check(await waitFor(() => page.$eval(box, (input) => !input.checked).catch(() => false), { timeout: 3000, interval: 150 }),
+      `the newer twin could not be unticked; state=${JSON.stringify(await sweepState(page))} storage=${JSON.stringify(await storageAll(t.ctx))}`);
+    const end = await clickPrimary(page);
+    await expectDone(page, end);
+    check(await waitFor(async () => (saved = await twins()).count === 1, { timeout: 6000, interval: 300 }), `one Twin should remain saved, got ${JSON.stringify(saved)}`);
+    check(saved.newer && !saved.older, `the older twin should be the one deleted: ${JSON.stringify(saved)}`);
+    await expectWindowCount(t.ctx, baseline, 'after deleting one twin');
+    const left = closedKeys(await storageAll(t.ctx));
+    check(left.length === 1 && left[0] === newer, `only the newer twin should still be remembered: ${JSON.stringify(left)}`);
+    // The remaining twin is still listed and still deletable.
+    await page.click('#refresh');
+    await waitClosedRow(page, 'Twin');
+    await tick();
+    check(await waitFor(() => page.$eval(box, (input) => input.checked).catch(() => false), { timeout: 3000, interval: 150 }), 'the remaining twin could not be ticked');
+    await expectDone(page, await clickPrimary(page));
+    check(await waitFor(async () => (saved = await twins()).count === 0, { timeout: 6000, interval: 300 }), `no Twin should remain saved, got ${JSON.stringify(saved)}`);
+    await expectWindowCount(t.ctx, baseline, 'after deleting the second twin');
+    check(closedKeys(await storageAll(t.ctx)).length === 0, 'closed: keys left behind after both twins were deleted');
   },
 
   async S5(t) {
