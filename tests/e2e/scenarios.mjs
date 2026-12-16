@@ -1,0 +1,278 @@
+// Scenarios. Each receives `t`: { ctx (live browser session), udd (profile dir),
+// relaunch() (quit fully and relaunch the same profile), log(...) }.
+// Every scenario asserts on Chrome's saved tab group STORE, not only on the DOM.
+import { formatStore, storeGroups } from './lib/store.mjs';
+import {
+  SETTLE_MS,
+  check,
+  clickPrimary,
+  closeWindow,
+  expectDone,
+  expectInStore,
+  makeGroup,
+  normalWindowCount,
+  openSweep,
+  removeTabs,
+  rowFor,
+  sleep,
+  storageAll,
+  sweepState,
+  tabsInfo,
+  waitFor,
+} from './lib/helpers.mjs';
+
+const closedKeys = (storage) => Object.keys(storage).filter((k) => k.startsWith('closed:'));
+
+async function expectWindowCount(ctx, expected, when) {
+  const ok = await waitFor(async () => (await normalWindowCount(ctx)) === expected, { timeout: 6000, interval: 300 });
+  check(ok, `window count ${when}: expected ${expected}, got ${await normalWindowCount(ctx)}`);
+}
+
+// Waits until a #closed row with this title shows up (after a refresh or a fresh load).
+async function waitClosedRow(page, title) {
+  let s;
+  const ok = await waitFor(async () => {
+    s = await sweepState(page);
+    return s.mode === 'ready' && rowFor(s.closed, title);
+  }, { timeout: 8000, interval: 250 });
+  check(ok, `#closed has no row for "${title}"; state=${JSON.stringify(s)}`);
+  return s;
+}
+
+// Shared tail of S3/S4: the closed group is listed checked, delete it, check everything is gone.
+async function deleteClosedGroup(t, page, title, baselineWindows) {
+  const s = await waitClosedRow(page, title);
+  const row = rowFor(s.closed, title);
+  check(row.checked === true, `#closed row "${title}" should be CHECKED by default; row=${JSON.stringify(row)}`);
+  check(!rowFor(s.open, title), `"${title}" is closed but also listed in #open`);
+  check(s.primaryDisabled === false, '#primary is disabled although a closed row is checked');
+  const end = await clickPrimary(page);
+  await expectDone(page, end);
+  await expectInStore(t.udd, title, false, { why: 'closed group deleted from sweep.html' });
+  await expectWindowCount(t.ctx, baselineWindows, 'after deleting a closed group (restored window must not be left open)');
+  const left = closedKeys(await storageAll(t.ctx));
+  check(left.length === 0, `chrome.storage.local still has closed: keys after delete: ${JSON.stringify(left)}`);
+}
+
+export const scenarios = {
+  // Harness plumbing only: no sweep.html involved.
+  async P0(t) {
+    const info = await t.ctx.sw(async () => ({
+      url: self.location.href,
+      permissions: chrome.runtime.getManifest().permissions,
+      optional: chrome.runtime.getManifest().optional_permissions ?? null,
+    }));
+    t.log(`worker ${info.url}`);
+    t.log(`permissions ${JSON.stringify(info.permissions)} optional=${JSON.stringify(info.optional)}`);
+    const g = await makeGroup(t.ctx, { title: 'E2E plumbing', tabs: 2, newWindow: true });
+    t.log(`created group ${g.gid} "${g.title}" in new window ${g.windowId} with tabs ${g.tabIds}`);
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'open group is saved' });
+    t.log('store after create:\n' + (await formatStore(t.udd)));
+    await closeWindow(t.ctx, g.windowId);
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'closing a window keeps its group saved' });
+    t.log('store after window close:\n' + (await formatStore(t.udd)));
+    await t.relaunch();
+    t.log(`relaunched same profile; worker reached (${t.ctx.workerVia}) pid ${t.ctx.pid}`);
+    await t.ctx.stopWorker();
+    const woke = await t.ctx.sw(async () => self.location.href);
+    t.log(`worker stopped via CDP; next evaluation reached it again (${t.ctx.workerVia}): ${woke}`);
+    await expectInStore(t.udd, g.title, true, { why: 'group survives a full restart' });
+    t.log('store after restart:\n' + (await formatStore(t.udd)));
+  },
+
+  async S1(t) {
+    const titles = ['Sweep Alpha', 'Sweep Bravo', 'Sweep Charlie'];
+    const groups = [];
+    for (const title of titles) groups.push(await makeGroup(t.ctx, { title, tabs: 2 }));
+    await sleep(SETTLE_MS);
+    for (const g of groups) await expectInStore(t.udd, g.title, true, { why: 'precondition' });
+    const page = await openSweep(t.ctx);
+    let s = await sweepState(page);
+    check(Array.isArray(s.open), 'sweep.html has no #open list');
+    check(s.open.length === 3, `#open should have 3 rows, has ${s.open.length}: ${JSON.stringify(s.open)}`);
+    for (const g of groups) {
+      const row = s.open.find((r) => r.id === String(g.gid));
+      check(row, `#open has no li[data-id="${g.gid}"] for "${g.title}"`);
+      check(row.title.includes(g.title), `row ${g.gid} text ${JSON.stringify(row.title)} lacks title "${g.title}"`);
+      check(row.checked === false, `open row "${g.title}" should be UNCHECKED by default`);
+    }
+    check(s.primaryDisabled === true, '#primary should be disabled while nothing is checked');
+    await page.click('#selectAll');
+    s = await sweepState(page);
+    check(s.open.every((r) => r.checked), `#selectAll did not tick every open row: ${JSON.stringify(s.open)}`);
+    const end = await clickPrimary(page);
+    await expectDone(page, end);
+    for (const g of groups) await expectInStore(t.udd, g.title, false, { why: 'deleted open group' });
+    const tabs = await tabsInfo(t.ctx, groups.flatMap((g) => g.tabIds));
+    check(tabs.every((x) => !x.exists), `group tabs should be closed (#closeTabs default): ${JSON.stringify(tabs.filter((x) => x.exists))}`);
+    const [self] = await tabsInfo(t.ctx, [page.sweepTabId]);
+    check(self.exists && !page.isClosed(), 'the sweep.html tab itself was closed');
+  },
+
+  async S2(t) {
+    const g = await makeGroup(t.ctx, { title: 'Ungroup Only', tabs: 2 });
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'precondition' });
+    const page = await openSweep(t.ctx);
+    let s = await sweepState(page);
+    check(s.closeTabs === true, `#closeTabs should be checked by default (got ${s.closeTabs})`);
+    // Tick the row first: the page may keep #closeTabs disabled until an open row is picked.
+    const sel = `#open > li[data-id="${g.gid}"] input[type=checkbox]`;
+    check(await page.$(sel), `no checkbox for ${sel}; state=${JSON.stringify(s)}`);
+    await page.click(sel);
+    check(await page.$eval('#closeTabs', (e) => !e.disabled), '#closeTabs is disabled although an open row is ticked');
+    await page.click('#closeTabs');
+    s = await sweepState(page);
+    check(s.closeTabs === false, '#closeTabs did not untick');
+    check(s.primaryDisabled === false, '#primary still disabled after ticking a row');
+    const end = await clickPrimary(page);
+    await expectDone(page, end);
+    await expectInStore(t.udd, g.title, false, { why: 'ungroup-only delete' });
+    const tabs = await tabsInfo(t.ctx, g.tabIds);
+    check(tabs.every((x) => x.exists && x.groupId === -1), `tabs should stay open and ungrouped: ${JSON.stringify(tabs)}`);
+  },
+
+  async S3(t) {
+    const page = await openSweep(t.ctx);
+    const baseline = await normalWindowCount(t.ctx);
+    const g = await makeGroup(t.ctx, { title: 'Closed By Window', tabs: 2, newWindow: true });
+    await sleep(SETTLE_MS);
+    await closeWindow(t.ctx, g.windowId);
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'closed window keeps its group saved' });
+    await expectWindowCount(t.ctx, baseline, 'after closing the group window');
+    check(await page.$('#refresh'), 'sweep.html has no #refresh button');
+    await page.click('#refresh');
+    await deleteClosedGroup(t, page, g.title, baseline);
+  },
+
+  // Chrome keeps this group saved but brings back a lone tab, not the group, from Recently
+  // closed. The page must say so instead of claiming a deletion, and must leave nothing behind.
+  async S4(t) {
+    const baseline = await normalWindowCount(t.ctx);
+    const g = await makeGroup(t.ctx, { title: 'Closed By Tabs', tabs: 2, newWindow: true });
+    await sleep(SETTLE_MS);
+    await removeTabs(t.ctx, g.tabIds);
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'removing every tab of a group-only window keeps it saved' });
+    await expectWindowCount(t.ctx, baseline, 'after removing the tabs');
+    const page = await openSweep(t.ctx);
+    await waitClosedRow(page, g.title);
+    const end = await clickPrimary(page);
+    check(end.mode === 'error', `mode should be "error" when Chrome does not bring the group back, got "${end.mode}" (${end.summary})`);
+    check(/0 groups deleted/.test(end.summary), `summary must not claim a deletion: ${JSON.stringify(end.summary)}`);
+    await sleep(SETTLE_MS);
+    const saved = (await storeGroups(t.udd)).filter((x) => x.title === g.title);
+    check(saved.length === 1, `store should hold the one original group and no copy, has ${saved.length}`);
+    await expectWindowCount(t.ctx, baseline, 'after the attempt (no restored window left open)');
+    const s = await sweepState(page);
+    check(!rowFor(s.closed, g.title), 'the group is still offered for deletion after Chrome failed to bring it back');
+    const aside = await page.$eval('#unreachable', (e) => ({ hidden: e.hidden, text: e.textContent }));
+    check(!aside.hidden && aside.text.includes(g.title), `#unreachable should name the group: ${JSON.stringify(aside)}`);
+  },
+
+  // Chrome itself deletes a group whose tabs are closed in a window that stays open. The
+  // tracker cannot tell, so the row appears; deleting it must report "already gone".
+  async S8(t) {
+    const g = await makeGroup(t.ctx, { title: 'Tabs Closed Here', tabs: 2 });
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'precondition' });
+    const tabsBefore = await t.ctx.sw(async () => (await chrome.tabs.query({})).length);
+    await removeTabs(t.ctx, g.tabIds);
+    await expectInStore(t.udd, g.title, false, { why: 'Chrome deletes a group whose tabs close while the window stays' });
+    const baseline = await normalWindowCount(t.ctx);
+    const page = await openSweep(t.ctx);
+    await waitClosedRow(page, g.title);
+    const end = await clickPrimary(page);
+    await expectDone(page, end);
+    check(/already gone/.test(end.summary), `summary should say the group was already gone: ${JSON.stringify(end.summary)}`);
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, false, { timeout: 500, why: 'no copy of the group may be left saved' });
+    await expectWindowCount(t.ctx, baseline, 'after the attempt');
+    const tabsAfter = await t.ctx.sw(async () => (await chrome.tabs.query({})).length);
+    check(tabsAfter === tabsBefore - 2 + 1, `the reopened tab should be closed again: ${tabsBefore} tabs before, ${tabsAfter} after (sweep.html adds one)`);
+    const left = closedKeys(await storageAll(t.ctx));
+    check(left.length === 0, `closed: keys left behind: ${JSON.stringify(left)}`);
+  },
+
+  async S5(t) {
+    await t.ctx.sw(async () => chrome.storage.local.set({ settings: { auto: 'match', match: 'agent' } }));
+    const baseline = await normalWindowCount(t.ctx);
+    const agent = await makeGroup(t.ctx, { title: 'Agent run', tabs: 2, newWindow: true });
+    const keep = await makeGroup(t.ctx, { title: 'Keep me', tabs: 2, newWindow: true });
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, agent.title, true, { why: 'precondition' });
+    await expectInStore(t.udd, keep.title, true, { why: 'precondition' });
+    await closeWindow(t.ctx, agent.windowId);
+    await closeWindow(t.ctx, keep.windowId);
+    await expectInStore(t.udd, agent.title, false, { timeout: 8000, why: 'auto-sweep of a matching closed group, no page open' });
+    await sleep(1500);
+    await expectInStore(t.udd, keep.title, true, { timeout: 1000, why: 'non-matching group must be kept' });
+    await expectWindowCount(t.ctx, baseline, 'after auto-sweep');
+  },
+
+  async S6(t) {
+    const g = await makeGroup(t.ctx, { title: 'Survives Restart', tabs: 2 });
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'precondition' });
+    await t.relaunch();
+    await expectInStore(t.udd, g.title, true, { why: 'group still saved after restart' });
+    const page = await openSweep(t.ctx);
+    const s = await waitClosedRow(page, g.title);
+    const row = rowFor(s.closed, g.title);
+    check(row.checked === true, `#closed row should be CHECKED by default after restart; row=${JSON.stringify(row)}`);
+    const end = await clickPrimary(page);
+    await expectDone(page, end);
+    await expectInStore(t.udd, g.title, false, { why: 'deleted after restart' });
+  },
+
+  async S7(t) {
+    const g = await makeGroup(t.ctx, { title: 'Leave Me Alone', tabs: 2 });
+    await sleep(SETTLE_MS);
+    await expectInStore(t.udd, g.title, true, { why: 'precondition' });
+    const page = await openSweep(t.ctx);
+    const s = await sweepState(page);
+    const row = (s.open || []).find((r) => r.id === String(g.gid));
+    check(row, `#open has no row for "${g.title}"; state=${JSON.stringify(s)}`);
+    check(row.checked === false, 'open row should be unchecked by default');
+    check(s.primaryDisabled === true, `#primary should be disabled with nothing ticked (disabled=${s.primaryDisabled})`);
+    await page.evaluate(() => document.querySelector('#primary')?.click());
+    await sleep(1500);
+    const after = await sweepState(page);
+    check(after.mode === 'ready', `mode changed to "${after.mode}" after clicking a disabled #primary`);
+    await expectInStore(t.udd, g.title, true, { timeout: 500, why: 'nothing ticked, store must be unchanged' });
+    const tabs = await tabsInfo(t.ctx, g.tabIds);
+    check(tabs.every((x) => x.exists && x.groupId === g.gid), `group tabs changed: ${JSON.stringify(tabs)}`);
+  },
+};
+
+// Diagnostics printed with a failure (best effort; the browser may be gone).
+export async function diagnostics(t) {
+  const out = [];
+  out.push('store dump:\n' + (await formatStore(t.udd).catch((e) => '  (store read failed: ' + e.message + ')')));
+  if (t.ctx && !t.ctx.closed) {
+    try {
+      const pages = (await t.ctx.browser.pages()).filter((p) => p.url().startsWith(t.ctx.origin + 'sweep.html'));
+      for (const p of pages) out.push('sweep.html state: ' + JSON.stringify(await sweepState(p)));
+    } catch (e) {
+      out.push('sweep.html state: unavailable (' + e.message + ')');
+    }
+    try {
+      out.push('chrome.storage.local: ' + JSON.stringify(await storageAll(t.ctx)).slice(0, 1500));
+      const wins = await t.ctx.sw(async () =>
+        (await chrome.windows.getAll({ populate: true })).map((w) => ({
+          id: w.id,
+          type: w.type,
+          tabs: w.tabs.map((x) => `${x.id}:g${x.groupId}:${(x.url || x.pendingUrl || '').slice(0, 60)}`),
+        })),
+      );
+      out.push('windows: ' + JSON.stringify(wins));
+    } catch (e) {
+      out.push('worker state: unavailable (' + e.message + ')');
+    }
+  }
+  return out.join('\n');
+}
+

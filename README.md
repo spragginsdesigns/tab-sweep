@@ -8,68 +8,73 @@ Claude and Codex kept leaving tab groups in my Chrome bookmarks bar. Closing the
 
 **[Add Tab Sweep to Chrome](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk)** · **[Download Tab Sweep for Mac](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip)** · **[Download Tab Sweep for Windows](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Windows.zip)** · [Release notes](https://github.com/spragginsdesigns/tab-sweep/releases/latest)
 
-Use desktop Google Chrome with **English menus** on Windows or macOS. The Mac helper supports macOS 13 and later on Apple silicon and Intel.
+Tab Sweep 2 deletes groups through Chrome’s own extension APIs. It doesn’t open menus, move your pointer, or need a helper app for everyday cleanup. It works in desktop Chrome on Windows, macOS, Linux and ChromeOS.
 
 ## Install
 
-Tab Sweep uses one Chrome extension on both platforms. Add it from the [Chrome Web Store](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk), then install the [Windows helper](#windows-helper) or [Mac helper](#mac-helper) to review and delete saved groups. The ZIP downloads above also include the extension for a manual install.
+Add Tab Sweep from the [Chrome Web Store](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk), pin it from Chrome’s puzzle-piece menu, and click its toolbar icon. The first time, click **Allow tab group access**.
+
+To install from GitHub instead, download a ZIP above, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the **extension** folder containing `manifest.json`.
+
+## Use it
+
+- **Delete open groups.** Click Tab Sweep in the toolbar. Tick the groups you’re done with and click **Delete**. Chrome removes each group and its saved copy at once. Untick **Close the tabs of open groups too** to keep the tabs and only drop the group.
+- **Delete closed groups.** Chrome keeps a group saved after its window closes, which is how agents leave them behind. Click **Allow closed group cleanup** once. From then on Tab Sweep remembers each group that closes and lists it under **Closed, still saved in Chrome**, already ticked. Deleting one reopens it for an instant so Chrome can remove it.
+- **Let it run on its own.** Under **When a group closes**, choose **Delete it if its name contains…** and enter the names your agents use, such as `Claude, Codex`. Those groups are deleted about a second after they close. You can also delete every group as it closes. A group that closes along with the last Chrome window is deleted when you next open a window, and anything still waiting when Chrome quits stays in the list for you to decide.
+- **Rename a group.** Click **Rename groups**, choose an open group, enter its new name and click **Save name**. To rename a closed group, open it from Chrome’s **Tab groups** menu first.
+
+With tab-group sync enabled, a deletion also applies on your other devices. Tab Sweep leaves shared groups alone, and it skips a group that was renamed or recolored after you reviewed it. [Chrome’s tab group guide](https://support.google.com/chrome/answer/2391819)
+
+### What Chrome doesn’t allow
+
+Chrome has no extension API for a group once it has closed. Tab Sweep reaches a closed group through Chrome’s **Recently closed** list, which holds 25 entries. Three kinds of group are out of reach:
+
+- groups that closed before you allowed closed group cleanup
+- groups that fell off Recently closed before they were deleted
+- groups whose tabs were closed one at a time until their window closed with them. Chrome keeps such a group saved, but brings back a single tab rather than the group
+
+Tab Sweep lists the second and third kinds by name, and never reports one as deleted. Reopen one from Chrome’s **Tab groups** menu and it appears under **Open now**, where one click deletes it. To clear a large backlog in one pass, use the [desktop helper](#desktop-helper-for-an-old-backlog).
+
+## Desktop helper for an old backlog
+
+The helper is optional. It clears every saved group, including ones Tab Sweep never saw, by working Chrome’s **Tab groups → Delete group** menu for you. Menus open on their own while it runs, the review window has to stay in front, and on Windows the pointer moves. It needs desktop Chrome with **English menus** on Windows or macOS 13 and later. Open it from the link at the bottom of Tab Sweep.
 
 ### Windows helper
 
-**Already have the extension?** [Download the Windows helper installer](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Helper.msi), run it under the Windows account you use for Chrome, then open Tab Sweep and click **Check connection**. The installer registers the helper for your account. This release has no Windows publisher signature.
+[Download the Windows helper installer](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Helper.msi), run it under the Windows account you use for Chrome, then open the helper page in Tab Sweep and click **Check connection**. The installer registers the helper for your account. This release has no Windows publisher signature.
 
-**Installing from GitHub?**
+### Mac helper
 
-1. Download the Windows ZIP above. In File Explorer, choose **Extract All** and keep the extracted folder somewhere permanent.
-2. Double-click **Tab-Sweep-Helper.msi** in that folder.
-3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the extracted **extension** folder containing `manifest.json`.
-4. Pin **Tab Sweep** from Chrome’s extensions menu and click its toolbar icon. Keep that Chrome window in front while it reads or deletes groups.
+**Using Windows?** The setup link in version 1.1.1 brings Windows users here too. Follow the [Windows helper instructions](#windows-helper).
 
-### Install on Mac
-
-1. **Download and unzip** the Mac release above. Open the **Tab Sweep** folder and double-click **Install Tab Sweep.command**.
-2. **Load the extension.** The installer opens Chrome’s **Extensions** page and reveals an **extension** folder in Finder. Switch on **Developer mode**, click **Load unpacked**, then select that **extension** folder. In the picker, you can also press **⌘⇧G**, paste the path below, and press **Return**.
-
-   ```text
-   ~/Library/Application Support/Tab Sweep/extension
-   ```
-
-3. **Enable the helper.** In the macOS privacy settings opened by the installer, switch on **Tab Sweep Helper**. Depending on your macOS version, the pane is called **Accessibility** or **Device Control and Data Access**. If the app is missing, click **+**, press **⌘⇧G**, and enter this path.
+1. [Download the Mac package](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip), unzip it, and double-click **Install Mac Helper.command** inside the **Tab Sweep** folder. If you loaded the extension unpacked, run **Install Tab Sweep.command** instead and load the **extension** folder it reveals.
+2. In the macOS privacy settings opened by the installer, switch on **Tab Sweep Helper**. Depending on your macOS version, the pane is called **Accessibility** or **Device Control and Data Access**. If the app is missing, click **+**, press **⌘⇧G**, and enter this path.
 
    ```text
    ~/Library/Application Support/Tab Sweep/Tab Sweep Helper.app
    ```
 
-4. **Pin Tab Sweep.** In Chrome’s puzzle-piece menu, click the pin beside Tab Sweep. Click its toolbar icon to open your saved groups.
+3. Return to the helper page in Tab Sweep and click **Check connection**.
 
-The extension loads unpacked. Starting with v1.1.1, LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID. The release includes Apple’s notarization ticket. You can also build the helper yourself using the source install below.
-
-### Mac helper
-
-**Using Windows?** The setup link in version 1.1.1 brings Windows users here too. Follow the [Windows helper instructions](#windows-helper), then return to Tab Sweep and click **Check connection**.
-
-Already have Tab Sweep in Chrome? [Download the Mac package](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip), unzip it, and double-click **Install Mac Helper.command** inside the **Tab Sweep** folder. Enable **Tab Sweep Helper** in macOS privacy settings, return to the extension, and click **Check connection**. Mac helper v1.1.2 supports both the Chrome Web Store and unpacked extension IDs. For the store version, this is the only installer you need.
-
-## Use it
-
-- **See what’s saved.** Click Tab Sweep in the toolbar. It lists the saved groups in the current Chrome profile, including groups whose windows you’ve closed. Click **Refresh** to rescan.
-- **Rename a group.** Click **Rename groups**, allow tab group access on first use, choose the group, enter its new name, and click **Save name**. The picker shows color, window, and tab position to distinguish duplicate names. To rename a closed group, open it from Chrome’s **Tab groups** menu first. Click **Back to saved groups** to see the updated list.
-- **Delete all groups.** Review the list, then click **Delete all**. Keep the review window in front while it runs. Chrome closes the tabs belonging to these groups. With tab-group sync enabled, deletion also applies on your other devices. **Renaming a group does not exclude it from Delete all.**
-
-Tab Sweep verifies each deletion against Chrome’s saved list. If the list changes or Chrome opens an unexpected confirmation, it stops and shows how many deletions it verified. Shared groups can require Chrome’s own collaboration dialog. [Chrome’s tab group guide](https://support.google.com/chrome/answer/2391819)
+LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID, and the release includes Apple’s notarization ticket. You can also build the helper yourself using the source install below.
 
 ## Troubleshooting
 
 | What you see | What to do |
 | --- | --- |
-| **Manifest file is missing** | Use the exact **extension** folder in step 2. The outer download folder holds the installer. |
-| **Allow menu access** | Enable the installed helper in step 3, return to Chrome, and click **Check again**. |
-| **The switch is already on** after installing a different helper build | In the same privacy pane, select the old **Tab Sweep Helper** entry and remove it with **−**. Click **+** and add the exact installed helper path in step 3. Approve the macOS prompt and click **Check again**. |
+| **A closed group isn’t listed** | It closed before closed group cleanup was allowed, or it has left Chrome’s Recently closed list. Reopen it from Chrome’s Tab groups menu and delete it under **Open now**. |
+| **A window flashes when a closed group is deleted** | Chrome has to reopen a closed group before it can be removed. Tab Sweep closes it again straight away and returns you to the tab you were on. |
+| **“Already gone” after a delete** | Chrome deletes a group by itself when its tabs are closed in a window that stays open. Tab Sweep can’t tell until it tries, so the group is listed once and then cleared. |
+| **Chrome asks to “Read your browsing history on all your signed-in devices”** | That is Chrome’s wording for the tabs and sessions access closed group cleanup needs. Tab Sweep compares page addresses with Recently closed on your device and sends nothing anywhere. |
+| **Manifest file is missing** | Select the exact **extension** folder. The outer download folder holds the installer. |
+| **Allow menu access** (helper) | Enable the installed helper in macOS privacy settings, return to Chrome, and click **Check again**. |
+| **The switch is already on** after installing a different helper build | In the same privacy pane, select the old **Tab Sweep Helper** entry and remove it with **−**. Click **+** and add the installed helper path above. Approve the macOS prompt and click **Check again**. |
 | **Connect the Mac helper** | Run the installer under the same macOS account that runs Chrome. |
-| **A closed group isn’t in the rename picker** | Open it from Chrome’s Tab groups menu. When you return to the picker it refreshes. |
-| **I installed an update** | Run the new installer, click **Reload** on Tab Sweep at `chrome://extensions`, then reopen it from the toolbar. |
+| **I installed an update** | Click **Reload** on Tab Sweep at `chrome://extensions`, then reopen it from the toolbar. |
 
 ## Source install
+
+The extension runs straight from the `extension` folder. These steps build the optional helper.
 
 On Windows, install the .NET Framework build tools and WiX Toolset 4, then run `.\scripts\package-windows.ps1` in PowerShell. The package is written to `dist\Tab-Sweep-Windows.zip`. People installing the released MSI do not need WiX.
 
@@ -83,7 +88,7 @@ cd tab-sweep
 ./Install\ Tab\ Sweep.command --from-source
 ```
 
-Then follow steps 2–4 above. To produce a release ZIP from a checkout:
+Then enable the helper as in [Mac helper](#mac-helper), steps 2 and 3. To produce a release ZIP from a checkout:
 
 ```sh
 ./scripts/build-helper.sh
@@ -92,21 +97,27 @@ Then follow steps 2–4 above. To produce a release ZIP from a checkout:
 
 ## How it works
 
-The Chrome extension talks to a local helper through native messaging. Chrome’s public tab groups API exposes groups in open windows. For bulk deletion, the helper uses Windows UI Automation or macOS Accessibility to operate Chrome’s **Tab groups → Delete group** menu, which also contains saved, closed groups. The review is bound to its Chrome window and the helper registration accepts only Tab Sweep’s store and unpacked extension IDs. Renaming uses Chrome’s public group ID and reads the title back after saving.
+Chrome deletes a saved group when the last tab leaves it. Tab Sweep ungroups a group’s tabs through `chrome.tabs.ungroup`, checks that Chrome no longer has the group, then closes the tabs. Closing the tabs first would leave the group saved, which is the mess Tab Sweep cleans up.
 
-There’s no account, analytics, or backend. The extension requests native messaging at install. The optional tab group permission is requested when you use renaming. Group names are held in memory. macOS Accessibility is a broad permission. You can inspect what the helper does in the [Mac helper](macOS/Helper.swift) and [Windows helper](windows/Helper.cs). [Chrome’s native messaging documentation](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) · [Chrome’s tab groups API](https://developer.chrome.com/docs/extensions/reference/api/tabGroups)
+A closed group can’t be ungrouped, and Chrome’s tab groups API only covers groups in open windows. So the extension’s background worker keeps a note of each open group’s name, color and page addresses. When a group closes with its tabs, the note is how Tab Sweep finds one of those tabs in Recently closed. Restoring that one tab makes Chrome reopen the whole saved group, and Tab Sweep deletes it the same way as an open one. It confirms the name and color before deleting, and leaves the group open for you if Chrome brought back something else. It only touches a group that wasn’t open before the restore, and closes only the tab it restored. If Chrome brings back a single tab instead of the group, Tab Sweep closes that tab and tells you the group wasn’t deleted.
+
+There’s no account, analytics, or backend. Notes about your groups stay in the extension’s storage on your device. Tab group access is requested the first time you open Tab Sweep. Closed group cleanup is optional and asks for Chrome’s tabs and sessions permissions. Native messaging is used only by the optional helper, which uses Windows UI Automation or macOS Accessibility, a broad permission. You can inspect it in the [Mac helper](macOS/Helper.swift) and [Windows helper](windows/Helper.cs). [Chrome’s tab groups API](https://developer.chrome.com/docs/extensions/reference/api/tabGroups) · [Chrome’s sessions API](https://developer.chrome.com/docs/extensions/reference/api/sessions) · [Chrome’s native messaging documentation](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
+
+## Testing
+
+`node --test tests/*.test.mjs` runs the unit tests. `tests/e2e` drives the real extension in Chrome for Testing and checks every deletion against Chrome’s saved-group store. [End-to-end tests](tests/e2e/README.md)
 
 ## What’s next
 
-Two features I’d like to add are selecting individual groups for a sweep and renaming a saved group without reopening it. If there’s something else you’d use, [open an issue](https://github.com/spragginsdesigns/tab-sweep/issues).
+I’d like to delete old closed groups without the helper and rename a saved group without reopening it. Both wait on Chrome adding saved groups to its extension API. If there’s something else you’d use, [open an issue](https://github.com/spragginsdesigns/tab-sweep/issues).
 
 ## Uninstall
 
-**Windows.** Remove Tab Sweep from `chrome://extensions`. In Windows **Settings → Apps → Installed apps**, uninstall **Tab Sweep Helper**. This removes its executable and native-host registration. If you loaded the extension unpacked, you can delete its extracted folder afterward.
+Remove Tab Sweep from `chrome://extensions`. That is all there is to remove unless you installed the helper.
 
-**Mac.**
+**Windows helper.** In Windows **Settings → Apps → Installed apps**, uninstall **Tab Sweep Helper**. This removes its executable and native-host registration. If you loaded the extension unpacked, you can delete its extracted folder afterward.
 
-Remove Tab Sweep from `chrome://extensions` and turn off **Tab Sweep Helper** in macOS privacy settings. Then remove these two items in Finder:
+**Mac helper.** Turn off **Tab Sweep Helper** in macOS privacy settings. Then remove these two items in Finder:
 
 - `~/Library/Application Support/Tab Sweep`
 - `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.tabsweep.helper.json`

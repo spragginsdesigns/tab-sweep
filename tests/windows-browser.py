@@ -1,4 +1,5 @@
-"""Exercise the packaged extension on Windows with a fresh, signed-out Chrome for Testing profile.
+"""Exercise the optional helper page (review.html) on Windows with a fresh, signed-out Chrome for Testing profile.
+The everyday sweep needs no helper and is covered by tests/e2e.
 Run with the MSI installed, Python + selenium>=4.54, and matching Chrome/ChromeDriver binaries.
 """
 import argparse
@@ -105,7 +106,7 @@ with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
             field.send_keys("QA group renamed")
             browser.find_element(By.ID, "save").click()
             wait.until(lambda d: "Renamed to" in d.find_element(By.ID, "status").text)
-            browser.find_element(By.LINK_TEXT, "Back to saved groups").click()
+            browser.get("chrome-extension://" + app + "/review.html")
             wait.until(phase)
             names = [row.text for row in browser.find_elements(By.CSS_SELECTOR, "#groups li")]
             assert sorted(names) == ["QA group closed", "QA group renamed"], report()

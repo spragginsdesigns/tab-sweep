@@ -8,7 +8,9 @@ Run `python3 scripts/package-web-store.py` to build the extension-only ZIP in `d
 
 The [store listing copy](artwork/store/LISTING.md) includes the description, disclosures, distribution settings and reviewer instructions. The [artwork notes](artwork/store/ARTWORK.md) document the promotional tile and marquee. Upload the [extension icon](extension/icons/128.png), the three numbered JPEGs and both PNG promo tiles listed in the store copy.
 
-Test the rename flow with `node --test tests/*.test.mjs`. Run `python3 tests/native-origins.py '/path/to/Tab Sweep Helper.app'` on macOS to verify the released helper and registration agree on both extension IDs. For a complete browser check, follow the reviewer instructions in a fresh profile that contains only disposable groups.
+Run the unit tests with `node --test tests/*.test.mjs`, then the browser tests with `npm install --prefix tests/e2e` and `node tests/e2e/run.mjs`. The browser tests load the real extension in headless Chrome for Testing and check every deletion against Chrome’s saved-group store. They grant the optional permissions through a temporary copy of the manifest, so also click through **Allow tab group access** and **Allow closed group cleanup** once by hand in a fresh profile before a release. Run `python3 tests/native-origins.py '/path/to/Tab Sweep Helper.app'` on macOS to verify the released helper and registration agree on both extension IDs.
+
+Version 2.0 adds two optional permissions, `tabs` and `sessions` (`tabGroups` was already optional), and one required permission, `storage`, which has no install warning. Existing installs update without being disabled. The package script only includes files tracked by git, so commit before running it.
 
 ## Mac helper
 
