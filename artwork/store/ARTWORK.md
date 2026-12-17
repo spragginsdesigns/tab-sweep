@@ -1,6 +1,15 @@
 # Store artwork
 
-The three gallery images are captured from the shipped extension pages by `node scripts/store-gallery.mjs`, which runs them in Chrome for Testing with a throwaway profile and fictional group names, then sets each capture beside its headline in the black, cream and chartreuse frame. Run it again after any change to the pages or the icon.
+## Screenshots
+
+The three 1280 × 800 screenshots are ad layouts that ChatGPT drew for Austin on 2026-12-17: a cat illustration and headline on black, with the real extension page on a chartreuse moon. Their sources are in [promo-source](promo-source) (SVG, with the Inter fonts under the OFL). Each SVG embeds a full gallery capture and shows only its screen area through a clip.
+
+They're built in two steps, and both run again after any change to the pages or the icon:
+
+1. `node scripts/store-gallery.mjs` opens the shipped extension pages in Chrome for Testing with a throwaway profile and fictional group names, and writes framed captures to `captures/`.
+2. `node scripts/render-promos.mjs` swaps those captures, the current 128 px icon and the name "Tab Sweep" into each layout and writes `01-review.jpg`, `02-rename.jpg` and `03-sweep.jpg`. ChatGPT's set said "Tab Sweeper" and showed the old icons, which is why these are swapped at render time. JPEG keeps the files free of the alpha channel the store rejects.
+
+ChatGPT's fourth layout, "Clear all your saved groups", shows the 1.x page that 2.0 replaced, so it isn't used.
 
 ## Promotional images (2026-12-17)
 

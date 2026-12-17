@@ -8,7 +8,9 @@ import path from 'node:path';
 import { ensureChrome, launch, makeTempRoot, prepareExtension, REPO, sleep } from '../tests/e2e/lib/browser.mjs';
 import { clickPrimary, closeWindow, makeGroup, openSweep, SETTLE_MS, waitMode } from '../tests/e2e/lib/helpers.mjs';
 
-const OUT = path.join(REPO, 'artwork', 'store');
+// These framed captures feed scripts/render-promos.mjs, which writes the published screenshots to artwork/store.
+const OUT = path.join(REPO, 'artwork', 'store', 'captures');
+fs.mkdirSync(OUT, { recursive: true });
 const VIEW = { width: 760, height: 760, deviceScaleFactor: 2 };
 const icon = fs.readFileSync(path.join(REPO, 'extension', 'icons', '128.png')).toString('base64');
 
