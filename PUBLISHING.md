@@ -12,6 +12,14 @@ Run the unit tests with `node --test tests/*.test.mjs`, then the browser tests w
 
 Version 2.0 adds two optional permissions, `tabs` and `sessions` (`tabGroups` was already optional), and one required permission, `storage`, which has no install warning. Existing installs update without being disabled. The package script only includes files tracked by git, so commit before running it.
 
+### Submissions
+
+| Date | Version | Package | Status |
+|---|---|---|---|
+| 2026-12-17, 2:41 PM PT | 2.0.0 | `Tab-Sweep-Web-Store-2.0.0.zip` built from `99425ee`, SHA-256 `b96f3a9a3ed045243ac2a284d6842c13bfb08343b69f9fd43e36c6cb2b4dc8c7` | Submitted for review, pending |
+
+The 2.0.0 submission carried the black cat icon and store art (`99425ee`, `c1bf351`) and the 2.0 privacy justifications from [LISTING.md](artwork/store/LISTING.md). Austin entered the dashboard fields himself. The store description he submitted is his own rewrite ("Keep your Chrome tab groups under control.", with Key features and How it works sections), not the description in LISTING.md. The GitHub v2.0.0 release bundle still has the earlier folder-stack icon; the store package is the first build with the cat.
+
 ## Mac helper
 
 Austin Spraggins is the author. LineCrush Inc signs the distributed helper using Apple Developer ID. Set `TAB_SWEEP_SIGNING_IDENTITY` to the full signing identity and `TAB_SWEEP_NOTARY_PROFILE` to its notarytool Keychain profile, then run `./scripts/package-notarized.sh`.
