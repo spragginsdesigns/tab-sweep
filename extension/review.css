@@ -26,9 +26,15 @@ p { margin: 0; }
 #summary { font-size: 14px; color: var(--muted); }
 .swatches { position: absolute; z-index: -1; top: 30px; right: 15px; width: 104px; height: 92px; }
 .swatches i { position: absolute; width: 72px; height: 74px; border-radius: 4px 8px 4px 4px; clip-path: polygon(0 0, 44% 0, 54% 12%, 100% 12%, 100% 100%, 0 100%); }
-.swatches i:nth-child(1) { background: #82b6b5; right: -3px; top: -1px; transform: rotate(16deg); }
-.swatches i:nth-child(2) { background: #edb2af; right: 14px; top: 10px; transform: rotate(2deg); }
-.swatches i:nth-child(3) { background: repeating-linear-gradient(0deg, transparent 0 8px, #cbc9fd55 8px 10px) 12px 27px / 40px 22px no-repeat, #837bbd; right: 31px; top: 20px; transform: rotate(-12deg); }
+/* The tabs the cat knocks off the ledge in the store art: chartreuse, cream, and chartreuse with its dots. */
+.swatches i:nth-child(1) { background: #d4f70f; right: -3px; top: -1px; transform: rotate(16deg); }
+.swatches i:nth-child(2) { background: #f3ecdc; right: 14px; top: 10px; transform: rotate(2deg); }
+.swatches i:nth-child(3) {
+  --dot: radial-gradient(circle, #0a0a09dd 3px, transparent 3.5px);
+  background: var(--dot) 12px 27px / 8px 8px no-repeat, var(--dot) 23px 27px / 8px 8px no-repeat,
+    var(--dot) 34px 27px / 8px 8px no-repeat, #d4f70f;
+  right: 31px; top: 20px; transform: rotate(-12deg);
+}
 ul { list-style: none; padding: 0 28px; margin: 0; max-height: min(320px, 39vh); overflow: auto; scrollbar-width: thin; }
 li { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 11px 0; font-size: 15px; overflow-wrap: anywhere; }
 li + li { border-top: 1px solid var(--rule); }

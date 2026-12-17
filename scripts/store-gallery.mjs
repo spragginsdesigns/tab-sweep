@@ -31,14 +31,16 @@ const frames = {
 const compose = ({ headline, body, cream }, shot) => `<!doctype html><meta charset="utf-8"><style>
   * { box-sizing: border-box; margin: 0; }
   body { width: 1280px; height: 800px; display: flex; font-family: Geist, -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; overflow: hidden; }
-  .copy { width: 550px; padding: 56px 38px 46px 52px; display: flex; flex-direction: column; color: #fff; background: linear-gradient(170deg, ${cream ? '#2c2560, #1c1a3c' : '#3c3463, #272246'}); }
-  .brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 680; letter-spacing: -.035em; color: ${cream ? '#fff1d6' : '#fff'}; }
+  /* Black, cream and chartreuse, from the cat marquee and icon. The cream frame puts the screenshot on a flat
+     chartreuse stage; the others set it in front of a chartreuse moon, as the cat sits in the marquee. */
+  .copy { width: 550px; padding: 56px 38px 46px 52px; display: flex; flex-direction: column; color: #f3ecdc; background: #0a0a09; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 680; letter-spacing: -.035em; color: #f3ecdc; }
   .brand img { width: 40px; height: 40px; border-radius: 9px; }
-  h1 { margin-top: auto; font-size: 69px; line-height: 1.04; font-weight: 720; letter-spacing: -.055em; color: ${cream ? '#fff1d6' : '#fff'}; }
-  p { margin: 30px 0 auto; max-width: 400px; font-size: 22.5px; line-height: 1.5; letter-spacing: -.01em; color: ${cream ? '#dcd6f5' : '#fff'}; }
-  footer { display: flex; justify-content: space-between; padding-top: 18px; border-top: 1px solid #ffffff55; font-size: 14.5px; color: #e3def5; }
-  .stage { flex: 1; display: grid; place-items: center; background: ${cream ? 'linear-gradient(135deg, #c4bade, #e6ddd6 55%, #bcd3c8)' : 'linear-gradient(135deg, #5a4a72, #5c4d49 55%, #58786c)'}; }
-  .stage img { width: 656px; height: 656px; border-radius: 22px; border: 1px solid ${cream ? '#3a3b4a' : '#b9b3a4'}; box-shadow: 0 26px 60px -22px #14122c99; }
+  h1 { margin-top: auto; font-size: 69px; line-height: 1.04; font-weight: 720; letter-spacing: -.055em; color: #f3ecdc; }
+  p { margin: 30px 0 auto; max-width: 400px; font-size: 22.5px; line-height: 1.5; letter-spacing: -.01em; color: #cfc9b8; }
+  footer { display: flex; justify-content: space-between; padding-top: 18px; border-top: 1px solid #d4f70f66; font-size: 14.5px; color: #cfc9b8; }
+  .stage { flex: 1; display: grid; place-items: center; background: ${cream ? '#d4f70f' : 'radial-gradient(circle at 50% 46%, #d4f70f 0 352px, #141413 353px)'}; }
+  .stage img { width: 656px; height: 656px; border-radius: 22px; border: 1px solid #3a3b4a; box-shadow: 0 26px 60px -22px #000000aa; }
 </style>
 <div class="copy">
   <div class="brand"><img src="data:image/png;base64,${icon}" alt="">Tab Sweep</div>

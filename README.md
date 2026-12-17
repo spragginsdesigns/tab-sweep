@@ -1,4 +1,4 @@
-![Tab Sweep. A lavender street sweeper clears a pile of colorful browser tabs.](artwork/tab-sweep.webp)
+![Tab Sweep. Clear tab groups left by AI agents. A black cat in front of a chartreuse moon knocks browser tabs off a ledge.](artwork/tab-sweep.webp)
 
 # Tab Sweep
 
