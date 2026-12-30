@@ -260,6 +260,27 @@ export const scenarios = {
     check(closedKeys(await storageAll(t.ctx)).length === 0, 'closed: keys left behind after both twins were deleted');
   },
 
+  // A group that synced from another computer is saved in Chrome but was never open here, and no
+  // extension API reports it. The page must not claim there is nothing to clean up, and must
+  // point to the review that can list it. Wiping the tracker's note stands in for the sync.
+  async S10(t) {
+    const g = await makeGroup(t.ctx, { title: 'Synced From Elsewhere', tabs: 1, newWindow: true });
+    await sleep(SETTLE_MS);
+    await closeWindow(t.ctx, g.windowId);
+    await sleep(SETTLE_MS);
+    await t.ctx.sw(async () => {
+      const names = Object.keys(await chrome.storage.local.get(null)).filter((k) => k.startsWith('closed:'));
+      await chrome.storage.local.remove(names);
+    });
+    await expectInStore(t.udd, g.title, true, { why: 'precondition: saved in Chrome, unknown to Tab Sweep' });
+    const page = await openSweep(t.ctx);
+    const s = await sweepState(page);
+    check(!rowFor(s.open, g.title) && !rowFor(s.closed, g.title), `precondition: the group should be unknown to the page: ${JSON.stringify(s)}`);
+    check(!/no tab groups/i.test(s.summary), `summary claims there are no groups while Chrome has one saved: ${JSON.stringify(s.summary)}`);
+    const pointer = await page.$eval('#lists a[href="review.html"]', (a) => a.checkVisibility()).catch(() => false);
+    check(pointer, 'the lists do not point to the review of every saved group');
+  },
+
   async S5(t) {
     await t.ctx.sw(async () => chrome.storage.local.set({ settings: { auto: 'match', match: 'agent' } }));
     const baseline = await normalWindowCount(t.ctx);

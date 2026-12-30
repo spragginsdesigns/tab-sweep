@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Tab Sweep",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Delete the saved Chrome tab groups that coding agents leave behind, automatically or in one click, and rename the ones you keep.",
   "permissions": [
     "nativeMessaging",

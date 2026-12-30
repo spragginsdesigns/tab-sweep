@@ -23,21 +23,22 @@ To install from GitHub instead, download a ZIP above, open `chrome://extensions`
 - **Let it run on its own.** Under **When a group closes**, choose **Delete it if its name contains…** and enter the names your agents use, such as `Claude, Codex`. Those groups are deleted about a second after they close. You can also delete every group as it closes. A group that closes along with the last Chrome window is deleted when you next open a window, and anything still waiting when Chrome quits stays in the list for you to decide.
 - **Rename a group.** Click **Rename groups**, choose an open group, enter its new name and click **Save name**. To rename a closed group, open it from Chrome’s **Tab groups** menu first.
 
-With tab-group sync enabled, a deletion also applies on your other devices. Tab Sweep leaves shared groups alone, and it skips a group that was renamed or recolored after you reviewed it. [Chrome’s tab group guide](https://support.google.com/chrome/answer/2391819)
+With tab-group sync enabled, a deletion also applies on your other devices, though another computer’s Chrome can sometimes bring a group back. Tab Sweep leaves shared groups alone, and it skips a group that was renamed or recolored after you reviewed it. [Chrome’s tab group guide](https://support.google.com/chrome/answer/2391819)
 
 ### What Chrome doesn’t allow
 
-Chrome has no extension API for a group once it has closed. Tab Sweep reaches a closed group through Chrome’s **Recently closed** list, which holds 25 entries. Three kinds of group are out of reach:
+Chrome has no extension API for a group once it has closed. Tab Sweep reaches a closed group through Chrome’s **Recently closed** list, which holds 25 entries. Four kinds of group are out of reach:
 
+- groups that synced from another computer and were never open on this one
 - groups that closed before you allowed closed group cleanup
 - groups that fell off Recently closed before they were deleted
 - groups whose tabs were closed one at a time until their window closed with them. Chrome keeps such a group saved, but brings back a single tab rather than the group
 
-Tab Sweep lists the second and third kinds by name, and never reports one as deleted. Reopen one from Chrome’s **Tab groups** menu and it appears under **Open now**, where one click deletes it. To clear a large backlog in one pass, use the [desktop helper](#desktop-helper-for-an-old-backlog).
+Tab Sweep lists the last two kinds by name, and never reports one as deleted. Reopen one from Chrome’s **Tab groups** menu and it appears under **Open now**, where one click deletes it. To clear a large backlog in one pass, use the [desktop helper](#desktop-helper-for-an-old-backlog).
 
 ## Desktop helper for an old backlog
 
-The helper is optional. It clears every saved group, including ones Tab Sweep never saw, by working Chrome’s **Tab groups → Delete group** menu for you. Menus open on their own while it runs, the review window has to stay in front, and on Windows the pointer moves. It needs desktop Chrome with **English menus** on Windows or macOS 13 and later. Open it from the link at the bottom of Tab Sweep.
+The helper is optional. It clears every saved group, including ones Tab Sweep never saw, by working Chrome’s **Tab groups → Delete group** menu for you. Menus open on their own while it runs, the review window has to stay in front, and on Windows the pointer moves. It needs desktop Chrome with **English menus** on Windows or macOS 13 and later. Open it from **Review every saved group** in Tab Sweep.
 
 ### Windows helper
 
@@ -62,7 +63,8 @@ LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID
 
 | What you see | What to do |
 | --- | --- |
-| **A closed group isn’t listed** | It closed before closed group cleanup was allowed, or it has left Chrome’s Recently closed list. Reopen it from Chrome’s Tab groups menu and delete it under **Open now**. |
+| **A closed group isn’t listed** | It synced from another computer, closed before closed group cleanup was allowed, or has left Chrome’s Recently closed list. Reopen it from Chrome’s Tab groups menu and delete it under **Open now**. |
+| **A deleted group comes back** | With tab-group sync on, another computer’s Chrome can keep its own copy and upload it again the next time a group changes there. Tab Sweep isn’t told that it returned. Click **Review every saved group** to see and delete it. |
 | **A window flashes when a closed group is deleted** | Chrome has to reopen a closed group before it can be removed. Tab Sweep closes it again straight away and returns you to the tab you were on. |
 | **“This group changed after you reviewed it”** | A tab joined or left the group after the list was drawn, often an agent still working in it. Click **Refresh**, check the group, and delete it again. |
 | **“Chrome reopened … with different pages”** | Another closed group had the same name and color. Tab Sweep left it open instead of guessing. Delete it under **Open now** if you’re done with it. |

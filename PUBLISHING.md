@@ -18,7 +18,11 @@ Version 2.0 adds two optional permissions, `tabs` and `sessions` (`tabGroups` wa
 |---|---|---|---|
 | 2026-12-17, 2:41 PM PT | 2.0.0 | `Tab-Sweep-Web-Store-2.0.0.zip` built from `99425ee`, SHA-256 `b96f3a9a3ed045243ac2a284d6842c13bfb08343b69f9fd43e36c6cb2b4dc8c7` | Submitted for review, pending |
 
-The 2.0.0 submission carried the black cat icon and store art (`99425ee`, `c1bf351`) and the 2.0 privacy justifications from [LISTING.md](artwork/store/LISTING.md). Austin entered the dashboard fields himself. The store description he submitted is his own rewrite ("Keep your Chrome tab groups under control.", with Key features and How it works sections), not the description in LISTING.md. The GitHub v2.0.0 release bundle still has the earlier folder-stack icon; the store package is the first build with the cat.
+The 2.0.0 submission carried the black cat icon and store art (`99425ee`, `c1bf351`) and the 2.0 privacy justifications from [LISTING.md](artwork/store/LISTING.md). Austin entered the dashboard fields himself. The store description he submitted is his own rewrite ("Keep your Chrome tab groups under control.", with Key features and How it works sections), not the description in LISTING.md. The GitHub v2.0.0 release bundle still has the earlier folder-stack icon.
+
+Checked 2026-12-30: the store installs a 2.0.0 with the folder-stack icon and the pre-cat `review.css`, so the live package is not the one built from `99425ee`, although the listing shows the cat. The scripts and pages are identical. 2.0.1 is the next upload and will be the first installed build with the cat.
+
+2.0.1 stops the page from saying there are no tab groups when it only knows of none. Chrome gives extensions no way to list closed saved groups, so groups synced from another computer, or brought back by one after a deletion, never appear in Tab Sweep. The page now says so and links to the helper’s full review. Not submitted yet.
 
 ## Mac helper
 

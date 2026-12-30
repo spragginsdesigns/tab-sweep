@@ -78,7 +78,7 @@ nav a:hover { color: var(--ink); }
 h2 { margin: 18px 28px 0; font-size: 13px; font-weight: 620; letter-spacing: .02em; color: var(--muted); }
 .pick { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer; }
 .pick input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--primary); }
-.pick input:focus-visible, select:focus-visible, .quiet:focus-visible, .older a:focus-visible { outline: 3px solid #8063d0; outline-offset: 2px; }
+.pick input:focus-visible, select:focus-visible, .quiet:focus-visible, .older a:focus-visible, .empty a:focus-visible { outline: 3px solid #8063d0; outline-offset: 2px; }
 .pick.all { margin: 16px 28px 0; font-size: 14px; color: var(--muted); }
 li small { flex: none; color: var(--muted); font-size: 13px; text-align: right; }
 .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #8a8d98; }
@@ -95,5 +95,5 @@ li small { flex: none; color: var(--muted); font-size: 13px; text-align: right; 
 .rules h2 { margin-inline: 0; }
 .rules select, .rules input { display: block; width: 100%; padding: 10px; margin-top: 10px; font: inherit; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); color: var(--ink); }
 .older { margin: 16px 4px 0; font-size: 13px; color: var(--muted); }
-.older a { color: inherit; text-underline-offset: 3px; }
+.older a, .empty a { color: inherit; text-underline-offset: 3px; }
 @media (max-width: 390px) { h2, .pick.all { margin-inline: 20px; } .empty, .rules { padding-inline: 20px; } }

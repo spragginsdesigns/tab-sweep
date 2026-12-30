@@ -79,7 +79,8 @@ function update() {
   if (busy || result) return;
   const open = rows.filter(entry => entry.kind === "open").length;
   const closed = rows.length - open;
-  show("ready", rows.length ? open + " open · " + closed + " closed and still saved" : "No tab groups to clean up");
+  // An empty list only means Tab Sweep knows of no groups. Chrome may still have some saved.
+  show("ready", rows.length ? open + " open · " + closed + " closed and still saved" : "No groups Tab Sweep can see");
 }
 
 async function load() {
