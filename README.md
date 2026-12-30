@@ -20,6 +20,7 @@ To install from GitHub instead, download a ZIP above, open `chrome://extensions`
 
 - **Delete open groups.** Click Tab Sweep in the toolbar. Tick the groups you’re done with and click **Delete**. Chrome removes each group and its saved copy at once. Untick **Close the tabs of open groups too** to keep the tabs and only drop the group.
 - **Delete closed groups.** Chrome keeps a group saved after its window closes, which is how agents leave them behind. Click **Allow closed group cleanup** once. From then on Tab Sweep remembers each group that closes and lists it under **Closed, still saved in Chrome**, already ticked. Deleting one reopens it for an instant so Chrome can remove it.
+- **See every saved group.** Chrome doesn’t tell extensions about a closed group that synced from another computer or that closed before Tab Sweep was watching. To list those too, click **Open the setting**, turn on **Allow access to file URLs** for Tab Sweep, click its toolbar icon again and then **Show every saved group**. Chrome won’t let an extension open these groups, so you do that part: tick them, click **Delete**, then click each one in Chrome’s bookmarks bar or **Tab groups** menu. Tab Sweep deletes it as it opens.
 - **Let it run on its own.** Under **When a group closes**, choose **Delete it if its name contains…** and enter the names your agents use, such as `Claude, Codex`. Those groups are deleted about a second after they close. You can also delete every group as it closes. A group that closes along with the last Chrome window is deleted when you next open a window, and anything still waiting when Chrome quits stays in the list for you to decide.
 - **Rename a group.** Click **Rename groups**, choose an open group, enter its new name and click **Save name**. To rename a closed group, open it from Chrome’s **Tab groups** menu first.
 
@@ -27,14 +28,14 @@ With tab-group sync enabled, a deletion also applies on your other devices, thou
 
 ### What Chrome doesn’t allow
 
-Chrome has no extension API for a group once it has closed. Tab Sweep reaches a closed group through Chrome’s **Recently closed** list, which holds 25 entries. Four kinds of group are out of reach:
+Chrome has no extension API for a group once it has closed ([the request is still open](https://github.com/w3c/webextensions/issues/715)). Tab Sweep reaches a closed group through Chrome’s **Recently closed** list, which holds 25 entries. It can’t open or delete four kinds of group by itself:
 
 - groups that synced from another computer and were never open on this one
 - groups that closed before you allowed closed group cleanup
 - groups that fell off Recently closed before they were deleted
 - groups whose tabs were closed one at a time until their window closed with them. Chrome keeps such a group saved, but brings back a single tab rather than the group
 
-Tab Sweep lists the last two kinds by name, and never reports one as deleted. Reopen one from Chrome’s **Tab groups** menu and it appears under **Open now**, where one click deletes it. To clear a large backlog in one pass, use the [desktop helper](#desktop-helper-for-an-old-backlog).
+With **See every saved group** set up, Tab Sweep lists all four and deletes each one as you open it. Without it, only the last two kinds are listed, by name. Reopen one from Chrome’s **Tab groups** menu and it appears under **Open now**, where one click deletes it. To clear a large backlog in one pass, use the [desktop helper](#desktop-helper-for-an-old-backlog).
 
 ## Desktop helper for an old backlog
 
@@ -63,8 +64,10 @@ LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID
 
 | What you see | What to do |
 | --- | --- |
-| **A closed group isn’t listed** | It synced from another computer, closed before closed group cleanup was allowed, or has left Chrome’s Recently closed list. Reopen it from Chrome’s Tab groups menu and delete it under **Open now**. |
-| **A deleted group comes back** | With tab-group sync on, another computer’s Chrome can keep its own copy and upload it again the next time a group changes there. Tab Sweep isn’t told that it returned. Click **Review every saved group** to see and delete it. |
+| **A closed group isn’t listed** | It synced from another computer, closed before closed group cleanup was allowed, or has left Chrome’s Recently closed list. Set up **See every saved group** above to list it. |
+| **Tab Sweep couldn’t find this Chrome profile’s folder** | Your profile isn’t in Chrome’s usual place. Open `chrome://version`, copy **Profile Path** and paste it into Tab Sweep. |
+| **A saved group opened but wasn’t deleted** | It no longer matches the name, color and pages you ticked. Click **Stop**, check it under **Open now** and delete it there. |
+| **A deleted group comes back** | With tab-group sync on, another computer’s Chrome can keep its own copy and upload it again the next time a group changes there. Tab Sweep isn’t told that it returned, but lists it again if **See every saved group** is set up. |
 | **A window flashes when a closed group is deleted** | Chrome has to reopen a closed group before it can be removed. Tab Sweep closes it again straight away and returns you to the tab you were on. |
 | **“This group changed after you reviewed it”** | A tab joined or left the group after the list was drawn, often an agent still working in it. Click **Refresh**, check the group, and delete it again. |
 | **“Chrome reopened … with different pages”** | Another closed group had the same name and color. Tab Sweep left it open instead of guessing. Delete it under **Open now** if you’re done with it. |
@@ -105,15 +108,17 @@ Chrome deletes a saved group when the last tab leaves it. Tab Sweep ungroups a g
 
 A closed group can’t be ungrouped, and Chrome’s tab groups API only covers groups in open windows. So the extension’s background worker keeps a note of each open group’s name, color and page addresses. When a group closes with its tabs, the note is how Tab Sweep finds one of those tabs in Recently closed. Restoring that one tab makes Chrome reopen the whole saved group, and Tab Sweep deletes it the same way as an open one. Agents reuse names and localhost, so two closed groups can look alike. Tab Sweep picks the closed tab that only this group had where it can, and confirms the name, color and pages before deleting. If Chrome brought back something else, that group is left open for you. It only touches a group that wasn’t open before the restore, and closes only the tab it restored. If Chrome brings back a single tab instead of the group, Tab Sweep closes that tab and tells you the group wasn’t deleted.
 
+For the full list of saved groups, Tab Sweep reads the `Sync Data/LevelDB` files in your Chrome profile folder, where Chrome keeps them. Chrome allows an extension to read local files only after you turn on **Allow access to file URLs**. Tab Sweep finds the right profile by looking for its own storage in it, reads only those two folders, and writes nothing there. That file format is Chrome’s own and could change. If it does, the page says the list couldn’t be read. [Reader source](extension/saved-groups.mjs)
+
 There’s no account, analytics, or backend. Notes about your groups stay in the extension’s storage on your device. Tab group access is requested the first time you open Tab Sweep. Closed group cleanup is optional and asks for Chrome’s tabs and sessions permissions. Native messaging is used only by the optional helper, which uses Windows UI Automation or macOS Accessibility, a broad permission. You can inspect it in the [Mac helper](macOS/Helper.swift) and [Windows helper](windows/Helper.cs). [Chrome’s tab groups API](https://developer.chrome.com/docs/extensions/reference/api/tabGroups) · [Chrome’s sessions API](https://developer.chrome.com/docs/extensions/reference/api/sessions) · [Chrome’s native messaging documentation](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging)
 
 ## Testing
 
-`node --test tests/*.test.mjs` runs the unit tests. `tests/e2e` drives the real extension in Chrome for Testing and checks every deletion against Chrome’s saved-group store. [End-to-end tests](tests/e2e/README.md)
+`node --test tests/*.test.mjs` runs the unit tests. `node --test tests/e2e/saved-groups.test.mjs` checks the saved-group reader against LevelDB itself. `tests/e2e` drives the real extension in Chrome for Testing and checks every deletion against Chrome’s saved-group store. [End-to-end tests](tests/e2e/README.md)
 
 ## What’s next
 
-I’d like to delete old closed groups without the helper and rename a saved group without reopening it. Both wait on Chrome adding saved groups to its extension API. If there’s something else you’d use, [open an issue](https://github.com/spragginsdesigns/tab-sweep/issues).
+I’d like to delete old closed groups without you opening them and rename a saved group without reopening it. Both wait on Chrome adding saved groups to its extension API. If there’s something else you’d use, [open an issue](https://github.com/spragginsdesigns/tab-sweep/issues).
 
 ## Uninstall
 

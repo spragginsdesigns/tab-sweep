@@ -1,8 +1,10 @@
-import {deleteOpenGroup, listOpenGroups, MAX_SESSIONS, reconcile, SweepError} from "./sweep-core.mjs";
+import {deleteOpenGroup, findOpened, listOpenGroups, MAX_SESSIONS, reconcile, sameGroup, SweepError} from "./sweep-core.mjs";
+import {fileAccess, findProfile, isThisProfile, profileUrl, readSavedGroups, unlisted} from "./saved-groups.mjs";
 
 const el = Object.fromEntries([...document.querySelectorAll("[id]")].map(node => [node.id, node]));
 const groupAccess = {permissions: ["tabGroups"]};
 const closedAccess = {permissions: ["tabs", "sessions"]};
+const savedAccess = {origins: ["file:///*"]};
 const count = n => n + (n === 1 ? " group" : " groups");
 const named = group => group.title || "Unnamed group";
 // Tells the background tracker that this page, not the person, is removing the group.
@@ -18,6 +20,9 @@ const choice = new Map(); // what the person ticked, kept across refreshes
 let rows = [];
 let busy = false;
 let version = 0;
+let stopWaiting; // set while the person is opening saved groups for Tab Sweep to delete
+let profile; // this profile's folder, once found
+let complete = false; // whether the lists hold every group Chrome has saved
 let result; // the outcome of the last sweep, shown until the person or the lists change
 const listed = () => rows.map(entry => entry.id).join();
 
@@ -38,16 +43,18 @@ function ago(time) {
   return hours < 24 ? hours + (hours === 1 ? " hour ago" : " hours ago") : Math.round(hours / 24) + " d ago";
 }
 
+const idField = {open: "id", closed: "key", saved: "guid"};
 function row(kind, item, note, disabled = false) {
-  const id = kind + ":" + (kind === "open" ? item.id : item.key);
+  const id = kind + ":" + item[idField[kind]];
   const li = document.createElement("li");
-  li.dataset[kind === "open" ? "id" : "key"] = kind === "open" ? item.id : item.key;
+  li.dataset[idField[kind]] = item[idField[kind]];
   const label = document.createElement("label");
   label.className = "pick";
   const box = document.createElement("input");
   box.type = "checkbox";
   box.disabled = disabled;
-  // Closed groups are what gets left behind, so they start ticked. Open groups may be in use.
+  // Closed groups are what gets left behind, so they start ticked. Open groups may be in use, and
+  // a saved group Tab Sweep never saw close may be one the person keeps on purpose.
   box.checked = !disabled && (choice.get(id) ?? kind === "closed");
   box.addEventListener("change", () => { choice.set(id, box.checked); result = undefined; update(); });
   const dot = document.createElement("span");
@@ -70,8 +77,8 @@ function update() {
   el.selectAll.disabled = busy || !usable.length;
   el.selectAll.checked = usable.length > 0 && picked.length === usable.length;
   el.selectAll.indeterminate = picked.length > 0 && picked.length < usable.length;
-  el.primary.disabled = busy || !picked.length;
-  el.primary.textContent = busy ? "Deleting…" : picked.length ? "Delete " + count(picked.length) : "Delete groups";
+  el.primary.disabled = !stopWaiting && (busy || !picked.length);
+  el.primary.textContent = stopWaiting ? "Stop" : busy ? "Deleting…" : picked.length ? "Delete " + count(picked.length) : "Delete groups";
   el.refresh.disabled = busy;
   el.closeTabs.disabled = busy || !picked.some(entry => entry.kind === "open");
   el.effect.textContent = picked.length ? "If tab group sync is on, these groups are also deleted from your other devices." : "";
@@ -79,8 +86,49 @@ function update() {
   if (busy || result) return;
   const open = rows.filter(entry => entry.kind === "open").length;
   const closed = rows.length - open;
-  // An empty list only means Tab Sweep knows of no groups. Chrome may still have some saved.
-  show("ready", rows.length ? open + " open · " + closed + " closed and still saved" : "No groups Tab Sweep can see");
+  // Without Chrome's own list, no rows only means Tab Sweep knows of no groups.
+  show("ready", rows.length ? open + " open · " + closed + " closed and still saved" :
+    complete ? "No tab groups to clean up" : "No groups Tab Sweep can see");
+}
+
+// Finds the folder of the profile this page runs in, by a marker only its own storage holds.
+async function locate(path) {
+  const os = (await chrome.runtime.getPlatformInfo()).os;
+  const marker = crypto.randomUUID();
+  await chrome.storage.local.set({marker});
+  if (path && await isThisProfile(fileAccess, path, chrome.runtime.id, marker)) return path;
+  return findProfile(fileAccess, os, chrome.runtime.id, marker);
+}
+
+// Chrome's own list of saved groups, or what still has to happen before it can be read.
+async function readSaved(path) {
+  if (!(await chrome.extension.isAllowedFileSchemeAccess())) return {state: "switch"};
+  if (!(await chrome.permissions.contains(savedAccess))) return {state: "grant"};
+  try {
+    if (!profile) {
+      profile = await locate(path);
+      if (!profile) return {state: "lost"};
+      if (profile !== path) await chrome.storage.local.set({profile});
+    }
+    return {state: "on", groups: await readSavedGroups(fileAccess, profile)};
+  } catch (error) {
+    return {state: "error", message: error.message};
+  }
+}
+
+const filesCopy = {
+  switch: ["Some saved groups may be missing here. Chrome doesn’t tell extensions about a closed group that synced from another computer, or that closed before Tab Sweep was watching. To list them, turn on “Allow access to file URLs” for Tab Sweep. That lets it read files on this computer, and it uses it only for Chrome’s own list of groups. Chrome closes this page when you do, so click the Tab Sweep icon to come back.", "Open the setting"],
+  grant: ["Some saved groups may be missing here, such as ones that synced from another computer. Tab Sweep can read Chrome’s own list of saved groups to show them all. Nothing leaves this computer.", "Show every saved group"],
+  lost: ["Tab Sweep couldn’t find this Chrome profile’s folder. Open chrome://version, copy Profile Path and paste it here.", "Use this folder"]
+};
+function showFiles(files) {
+  const [message, action] = filesCopy[files.state] || [files.message, "Try again"];
+  el.files.dataset.state = files.state;
+  el.files.hidden = files.state === "on" || files.state === "off";
+  el.filesText.textContent = message || "";
+  el.filesAction.textContent = action;
+  el.profile.hidden = el.profileLabel.hidden = files.state !== "lost";
+  el.helperText.textContent = files.state === "on" ? "To clear everything without opening each group," : "You can also";
 }
 
 async function load() {
@@ -104,7 +152,18 @@ async function load() {
       .map(([, value]) => value).sort((a, b) => b.closedAt - a.closedAt);
     sorted = reconcile(candidates, open, await chrome.sessions.getRecentlyClosed({maxResults: MAX_SESSIONS}));
   }
+  const files = closedAllowed ? await readSaved(stored.profile) : {state: "off"};
+  let saved = [];
+  if (files.state === "on") {
+    const {left, matched} = unlisted(files.groups, [...open.filter(group => !group.shared), ...sorted.reachable]);
+    saved = left.sort((a, b) => b.updatedAt - a.updatedAt);
+    // Chrome's list settles what the notes can't: a noted group it doesn't have is already gone.
+    sorted.reachable = sorted.reachable.filter(item => matched.has(item));
+    sorted.unreachable = [];
+  }
   if (request !== version || busy) return;
+  complete = files.state === "on";
+  showFiles(files);
 
   rows = [];
   open.sort((a, b) => Number(b.windowId === here.id) - Number(a.windowId === here.id));
@@ -114,10 +173,12 @@ async function load() {
       row("open", group, tabs + (group.windowId === here.id ? " · this window" : ""));
   }));
   el.closed.replaceChildren(...sorted.reachable.map(item =>
-    row("closed", item, item.via === "quit" ? "Open when Chrome last quit" : "Closed " + ago(item.closedAt))));
+    row("closed", item, item.via === "quit" ? "Open when Chrome last quit" : "Closed " + ago(item.closedAt))),
+  ...saved.map(item => row("saved", item, item.urls.length + (item.urls.length === 1 ? " tab" : " tabs") + " · you open it to delete")));
   el.openEmpty.hidden = open.length > 0;
   el.closedSetup.hidden = closedAllowed;
-  el.closedEmpty.hidden = !closedAllowed || sorted.reachable.length > 0;
+  el.closedEmpty.hidden = !closedAllowed || sorted.reachable.length + saved.length > 0;
+  el.closedEmpty.textContent = complete ? "No closed groups are saved." : "No closed groups Tab Sweep can reach.";
   el.unreachable.hidden = !sorted.unreachable.length;
   el.unreachable.dataset.keys = JSON.stringify(sorted.unreachable.map(item => "closed:" + item.key));
   el.unreachableText.textContent = count(sorted.unreachable.length) + " can’t be reached through Chrome’s Recently closed list: " +
@@ -134,6 +195,53 @@ async function load() {
   if (result) show(result.mode, result.summary, result.notice);
 }
 
+// Resolves once every target has been opened by the person and deleted, or they click Stop.
+function deleteAsOpened(targets, known, failed) {
+  const left = [...targets];
+  let done = 0;
+  let work = Promise.resolve();
+  const ask = () => show("waiting", left.length + (done ? " more" : "") + " to open in Chrome",
+    "Click each of these in Chrome’s bookmarks bar, or under ⋮ → Tab groups. Tab Sweep deletes it as it opens: " + left.map(named).join(", ") + ".");
+  return new Promise(resolve => {
+    const events = [chrome.tabGroups.onCreated, chrome.tabGroups.onUpdated, chrome.tabs.onCreated, chrome.tabs.onUpdated];
+    const finish = () => {
+      for (const event of events) event.removeListener(check);
+      stopWaiting = undefined;
+      // A deletion that has already started still finishes and counts.
+      work.then(() => resolve(done));
+    };
+    const attempt = async () => {
+      const found = stopWaiting && await findOpened(chrome, left, known);
+      if (!found) return;
+      const {target, group} = found;
+      known.add(group.id);
+      left.splice(left.indexOf(target), 1);
+      try {
+        // Chrome's own list is the proof. It is written a moment after the group goes. Saved groups
+        // can be identical, and nothing says which of them opened, so any one of them leaving counts.
+        const copies = async () => (await readSavedGroups(fileAccess, profile)).filter(item => sameGroup(item, target)).length;
+        const before = await copies();
+        await deleteOpenGroup(chrome, group, {beforeUngroup: mark});
+        for (let tries = 0; await copies() >= before; tries++) {
+          if (tries === 12) throw new SweepError("kept", "Chrome still has this group saved. Refresh and try again.");
+          await new Promise(next => setTimeout(next, 250));
+        }
+        done++;
+      } catch (error) {
+        failed.push(named(target) + ": " + error.message);
+      }
+      if (self) await chrome.tabs.update(self.id, {active: true}).catch(() => {});
+      if (left.length && stopWaiting) ask();
+      else if (stopWaiting) finish();
+    };
+    const check = () => { work = work.then(attempt).catch(error => console.warn("Tab Sweep:", error)); };
+    stopWaiting = finish;
+    for (const event of events) event.addListener(check);
+    ask();
+    update();
+  });
+}
+
 async function sweep() {
   const chosen = rows.filter(entry => entry.box.checked && !entry.box.disabled);
   if (busy || !chosen.length) return;
@@ -144,8 +252,10 @@ async function sweep() {
   const failed = [];
   let done = 0;
   let gone = 0;
-  for (const [index, entry] of chosen.entries()) {
-    show("deleting", "Deleting " + (index + 1) + " of " + chosen.length + "…");
+  const direct = chosen.filter(entry => entry.kind !== "saved");
+  const toOpen = chosen.filter(entry => entry.kind === "saved");
+  for (const [index, entry] of direct.entries()) {
+    show("deleting", "Deleting " + (index + 1) + " of " + direct.length + "…");
     try {
       let outcome;
       if (entry.kind === "open") {
@@ -166,6 +276,10 @@ async function sweep() {
   // Reopening a closed group moves focus to its window. Bring the review back.
   if (self && chosen.some(entry => entry.kind === "closed")) {
     await chrome.windows.update(self.windowId, {focused: true}).catch(() => {});
+  }
+  if (toOpen.length) {
+    const known = new Set((await chrome.tabGroups.query({})).map(group => group.id));
+    done += await deleteAsOpened(toOpen.map(entry => entry.item), known, failed);
   }
   busy = false;
   const tally = count(done) + " deleted" + (gone ? " · " + gone + " already gone" : "");
@@ -193,7 +307,23 @@ async function saveRules() {
 
 el.allow.addEventListener("click", () => request(groupAccess, "Tab Sweep needs tab group access to list your groups."));
 el.allowClosed.addEventListener("click", () => request(closedAccess, "Closed group cleanup stays off."));
-el.primary.addEventListener("click", sweep);
+el.primary.addEventListener("click", () => stopWaiting ? stopWaiting() : sweep());
+el.filesAction.addEventListener("click", async () => {
+  const state = el.files.dataset.state;
+  if (state === "switch") return chrome.tabs.create({url: "chrome://extensions/?id=" + chrome.runtime.id});
+  if (state === "grant") return request(savedAccess, "Tab Sweep can’t read Chrome’s saved group list.");
+  if (state === "lost") {
+    const path = profileUrl(el.profile.value);
+    profile = path && await locate(path);
+    if (!profile) {
+      result = {mode: "error", summary: "That isn’t this profile’s folder", notice: "Copy the whole Profile Path line from chrome://version in this Chrome window."};
+      return load();
+    }
+    await chrome.storage.local.set({profile});
+  }
+  result = undefined;
+  load();
+});
 el.refresh.addEventListener("click", () => { result = undefined; load(); });
 el.selectAll.addEventListener("change", () => {
   for (const entry of rows) {

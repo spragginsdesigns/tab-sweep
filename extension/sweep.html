@@ -41,7 +41,13 @@
           <p id="unreachableText"></p>
           <button id="forget" class="quiet">Forget these</button>
         </div>
-        <p class="empty">Still see a group in Chrome? Chrome doesn’t show extensions a closed group that synced from another computer, or that closed before Tab Sweep was watching. <a href="review.html">Review every saved group</a> with the desktop helper.</p>
+        <div id="files" class="empty" hidden>
+          <p id="filesText"></p>
+          <label for="profile" id="profileLabel" hidden>Profile Path</label>
+          <input id="profile" type="text" autocomplete="off" spellcheck="false" hidden>
+          <button id="filesAction" class="quiet"></button>
+        </div>
+        <p class="empty"><span id="helperText">You can also</span> <a href="review.html">review every saved group</a> with the desktop helper.</p>
       </div>
       <div id="notice" hidden></div>
       <div id="foot" class="foot" hidden>

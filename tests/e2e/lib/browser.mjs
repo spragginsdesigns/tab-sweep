@@ -113,12 +113,13 @@ export function extensionId(manifest, dir) {
 }
 
 // ---------- launch / quit ----------
-export async function launch({ exe, udd, ext, headless = true }) {
+// `detachable: true` allows ctx.unwatched(), and skips the check that the worker answers.
+export async function launch({ exe, udd, ext, headless = true, detachable = false }) {
   const browser = await puppeteer.launch({
     executablePath: exe,
     userDataDir: udd,
     headless,
-    pipe: true,
+    pipe: !detachable,
     // Load the extension at browser startup with --load-extension (Chrome for Testing
     // still honours it), not puppeteer's enableExtensions. enableExtensions installs it
     // over CDP after startup and the install is not kept in the profile, so on a relaunch
@@ -136,6 +137,7 @@ export async function launch({ exe, udd, ext, headless = true }) {
   });
   const pid = browser.process()?.pid;
   const ctx = new Session(browser, pid, ext, udd);
+  if (detachable) return ctx;
   try {
     await ctx.worker(); // proves the extension loaded and its worker is reachable
     const wins = await ctx.sw(async () => (await chrome.windows.getAll({ windowTypes: ['normal'] })).map((w) => w.id));
@@ -239,6 +241,16 @@ class Session {
       this._worker = null;
       return withTimeout((await this.worker()).evaluate(fn, ...args), SW_CALL_MS, 'service worker evaluate (retry)');
     }
+  }
+
+  // Runs `ms` milliseconds with no debugger attached, as in a real browser. When an extension
+  // reloads, puppeteer sometimes leaves its new worker paused at startup, and a page that
+  // messages the worker then waits forever.
+  async unwatched(ms) {
+    const browserWSEndpoint = this.browser.wsEndpoint();
+    await this.browser.disconnect();
+    await sleep(ms);
+    this.browser = await puppeteer.connect({ browserWSEndpoint, defaultViewport: null });
   }
 
   // Stops the extension's worker (as Chrome does after ~30 s idle); the next sw() call must wake it.

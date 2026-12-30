@@ -41,9 +41,9 @@ for (const name of names) {
     udd,
     ctx: null,
     log: (...a) => logs.push(a.join(' ')),
-    async relaunch() {
+    async relaunch(options = {}) {
       await quitChecked(t.ctx);
-      t.ctx = await launch({ exe, udd, ext, headless: !headed });
+      t.ctx = await launch({ exe, udd, ext, headless: !headed, ...options });
       sessions.push(t.ctx);
     },
   };

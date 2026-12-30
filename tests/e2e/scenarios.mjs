@@ -1,6 +1,8 @@
 // Scenarios. Each receives `t`: { ctx (live browser session), udd (profile dir),
-// relaunch() (quit fully and relaunch the same profile), log(...) }.
+// relaunch(options) (quit fully and relaunch the same profile), log(...) }.
 // Every scenario asserts on Chrome's saved tab group STORE, not only on the DOM.
+import http from 'node:http';
+import path from 'node:path';
 import { formatStore, readStore, storeGroups } from './lib/store.mjs';
 import {
   SETTLE_MS,
@@ -19,7 +21,59 @@ import {
   sweepState,
   tabsInfo,
   waitFor,
+  waitMode,
 } from './lib/helpers.mjs';
+
+// Chrome only keeps http(s) addresses in a saved group, so these scenarios need a real site.
+async function startSite() {
+  const site = { redirect: false };
+  const server = http.createServer((req, res) => {
+    if (site.redirect && req.url !== '/login') res.writeHead(302, { location: '/login' }).end();
+    else res.setHeader('content-type', 'text/html').end(`<title>${req.url}</title>`);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return Object.assign(site, { url: `http://127.0.0.1:${server.address().port}`, close: () => { server.close(); server.closeAllConnections(); } });
+}
+
+async function makeSiteGroup(ctx, site, title, paths) {
+  const urls = paths.map((p) => (p.startsWith('/') ? site + p : p));
+  const made = await ctx.sw(async ({ urls, title }) => {
+    const win = await chrome.windows.create({ url: urls, focused: false });
+    const tabIds = win.tabs.map((tab) => tab.id);
+    const gid = await chrome.tabs.group({ tabIds, createProperties: { windowId: win.id } });
+    await chrome.tabGroups.update(gid, { title });
+    return { gid, tabIds, windowId: win.id };
+  }, { urls, title });
+  await sleep(SETTLE_MS);
+  return { ...made, urls, title };
+}
+
+// Leaves a closed group saved in Chrome but unknown to Tab Sweep, as sync does.
+const forgetClosed = (ctx) =>
+  ctx.sw(async () => chrome.storage.local.remove(Object.keys(await chrome.storage.local.get(null)).filter((k) => k.startsWith('closed:'))));
+
+// Restoring a closed window makes Chrome open its saved group, as clicking the group does.
+const openSavedGroup = (ctx, urls) =>
+  ctx.sw(async (urls) => {
+    const sessions = await chrome.sessions.getRecentlyClosed();
+    const win = sessions.find((x) => x.window && urls.every((u) => x.window.tabs.some((tab) => tab.url === u)));
+    // Chrome opens the group, then rejects with "No active tab": its tabs don't count as restored.
+    await chrome.sessions.restore(win.window.sessionId).catch((error) => {
+      if (!/No active tab/.test(error.message)) throw error;
+    });
+  }, urls);
+
+// Goes through the page's own setup. The test profile is in a temp folder, so its path is typed in.
+async function showSaved(page, udd) {
+  const state = (value) => page.waitForFunction((v) => document.querySelector('#files').dataset.state === v, { timeout: 15000 }, value)
+    .catch(async () => check(false, `#files should reach "${value}", is ${await page.$eval('#files', (n) => n.dataset.state + ': ' + n.textContent.trim())}`));
+  await state('grant');
+  await page.click('#filesAction');
+  await state('lost');
+  await page.type('#profile', path.join(udd, 'Default'));
+  await page.click('#filesAction');
+  await state('on');
+}
 
 const closedKeys = (storage) => Object.keys(storage).filter((k) => k.startsWith('closed:'));
 
@@ -268,10 +322,7 @@ export const scenarios = {
     await sleep(SETTLE_MS);
     await closeWindow(t.ctx, g.windowId);
     await sleep(SETTLE_MS);
-    await t.ctx.sw(async () => {
-      const names = Object.keys(await chrome.storage.local.get(null)).filter((k) => k.startsWith('closed:'));
-      await chrome.storage.local.remove(names);
-    });
+    await forgetClosed(t.ctx);
     await expectInStore(t.udd, g.title, true, { why: 'precondition: saved in Chrome, unknown to Tab Sweep' });
     const page = await openSweep(t.ctx);
     const s = await sweepState(page);
@@ -279,6 +330,159 @@ export const scenarios = {
     check(!/no tab groups/i.test(s.summary), `summary claims there are no groups while Chrome has one saved: ${JSON.stringify(s.summary)}`);
     const pointer = await page.$eval('#lists a[href="review.html"]', (a) => a.checkVisibility()).catch(() => false);
     check(pointer, 'the lists do not point to the review of every saved group');
+  },
+
+  // With file access on, Chrome's own list shows a group Tab Sweep never saw. Opening it (here by
+  // restoring its window, which runs Chrome's "open saved group" code) deletes it, and a
+  // look-alike an agent opens meanwhile is left alone.
+  async S11(t) {
+    const site = await startSite();
+    try {
+      const hidden = await makeSiteGroup(t.ctx, site.url, 'Claude', ['/one', '/two']);
+      const other = await makeSiteGroup(t.ctx, site.url, 'Kept elsewhere', ['/three']);
+      for (const g of [other, hidden]) await closeWindow(t.ctx, g.windowId);
+      await sleep(SETTLE_MS);
+      await forgetClosed(t.ctx);
+      for (const g of [hidden, other]) await expectInStore(t.udd, g.title, true, { why: 'precondition' });
+      const page = await openSweep(t.ctx);
+      check((await sweepState(page)).closed.length === 0, 'precondition: both groups should be unknown before file access');
+      await showSaved(page, t.udd);
+      const s = await waitClosedRow(page, 'Claude');
+      check(rowFor(s.closed, 'Kept elsewhere'), `the second hidden group is not listed: ${JSON.stringify(s)}`);
+      check(s.closed.every((r) => r.checked === false), 'a group Tab Sweep never saw close must not start ticked');
+      check(s.open.length === 0, `no group is open, but #open has rows: ${JSON.stringify(s.open)}`);
+
+      await page.evaluate(() => [...document.querySelectorAll('#closed li')].find((li) => li.textContent.includes('Claude')).querySelector('input').click());
+      await page.click('#primary');
+      await waitMode(page, ['waiting'], 5000, 'after #primary with a saved group ticked');
+      const twin = await makeSiteGroup(t.ctx, site.url, 'Claude', ['/other', '/pages']);
+      await sleep(SETTLE_MS);
+      check((await tabsInfo(t.ctx, twin.tabIds)).every((x) => x.exists && x.groupId === twin.gid), 'a different open group with the same name was touched');
+      check((await sweepState(page)).mode === 'waiting', 'the look-alike ended the wait');
+
+      await openSavedGroup(t.ctx, hidden.urls);
+      await expectDone(page, await waitMode(page, ['done', 'error'], 15000, 'after the saved group was opened'));
+      const left = await storeGroups(t.udd);
+      check(left.filter((g) => g.title === 'Claude').length === 1, `only the look-alike should be left: ${JSON.stringify(left)}`);
+      check(left.some((g) => g.title === 'Kept elsewhere'), 'the group that was not ticked is gone');
+      check((await tabsInfo(t.ctx, twin.tabIds)).every((x) => x.exists && x.groupId === twin.gid), 'the look-alike was touched');
+      check(closedKeys(await storageAll(t.ctx)).length === 0, 'the deleted group was remembered as closed');
+    } finally {
+      site.close();
+    }
+  },
+
+  // Stop ends the wait and deletes nothing, and an empty list may say so once it is complete.
+  async S12(t) {
+    const site = await startSite();
+    try {
+      const page = await openSweep(t.ctx);
+      await showSaved(page, t.udd);
+      const empty = await waitMode(page, ['ready'], 5000, 'with nothing saved');
+      check(/no tab groups/i.test(empty.summary), `a complete, empty list should say so: ${JSON.stringify(empty.summary)}`);
+      const g = await makeSiteGroup(t.ctx, site.url, 'Leave me', ['/x']);
+      await closeWindow(t.ctx, g.windowId);
+      await sleep(SETTLE_MS);
+      await forgetClosed(t.ctx);
+      await page.click('#refresh');
+      // The page was open when the group closed, so wait for the row from Chrome's list to replace the remembered one.
+      await page.waitForSelector('#closed li[data-guid]', { timeout: 8000 });
+      await page.click('#selectAll');
+      await page.click('#primary');
+      await waitMode(page, ['waiting'], 5000, 'after #primary');
+      await page.click('#primary');
+      const end = await waitMode(page, ['done'], 5000, 'after Stop');
+      check(/^0 groups deleted/.test(end.summary), `Stop should report nothing deleted: ${JSON.stringify(end.summary)}`);
+      await expectInStore(t.udd, 'Leave me', true, { why: 'Stop must not delete' });
+      check(rowFor(end.closed, 'Leave me'), 'the group is no longer listed after Stop');
+    } finally {
+      site.close();
+    }
+  },
+
+  // The pages of an old group often redirect, for example to a sign-in page, and may include a new tab.
+  async S13(t) {
+    const site = await startSite();
+    try {
+      const g = await makeSiteGroup(t.ctx, site.url, 'Moved', ['/a', '/b', 'chrome://newtab/']);
+      await closeWindow(t.ctx, g.windowId);
+      await sleep(SETTLE_MS);
+      await forgetClosed(t.ctx);
+      const page = await openSweep(t.ctx);
+      await showSaved(page, t.udd);
+      await waitClosedRow(page, 'Moved');
+      await page.click('#selectAll');
+      await page.click('#primary');
+      await waitMode(page, ['waiting'], 5000, 'after #primary');
+      site.redirect = true;
+      await openSavedGroup(t.ctx, g.urls.filter((u) => u.startsWith('http')));
+      await expectDone(page, await waitMode(page, ['done', 'error'], 15000, 'after the group opened and redirected'));
+      await expectInStore(t.udd, 'Moved', false, { why: 'deleted as it opened' });
+    } finally {
+      site.close();
+    }
+  },
+
+  // Two saved groups with the same name, color and pages: opening either one deletes one copy.
+  async S15(t) {
+    const site = await startSite();
+    try {
+      const first = await makeSiteGroup(t.ctx, site.url, 'Twin', ['/same']);
+      const second = await makeSiteGroup(t.ctx, site.url, 'Twin', ['/same']);
+      for (const g of [first, second]) await closeWindow(t.ctx, g.windowId);
+      await sleep(SETTLE_MS);
+      await forgetClosed(t.ctx);
+      const page = await openSweep(t.ctx);
+      await showSaved(page, t.udd);
+      check((await sweepState(page)).closed.length === 2, 'both twins should be listed');
+      await page.click('#selectAll');
+      await page.click('#primary');
+      await waitMode(page, ['waiting'], 5000, 'after #primary');
+      for (const left of [1, 0]) {
+        await openSavedGroup(t.ctx, first.urls);
+        const ok = await waitFor(async () => (await storeGroups(t.udd)).length === left, { timeout: 8000, interval: 300 });
+        check(ok, `${left} saved twins expected, store has ${JSON.stringify(await storeGroups(t.udd))}`);
+      }
+      const end = await waitMode(page, ['done', 'error'], 15000, 'after both twins were opened');
+      await expectDone(page, end);
+      check(/^2 groups deleted/.test(end.summary), `both should be reported: ${JSON.stringify(end.summary)}`);
+    } finally {
+      site.close();
+    }
+  },
+
+  // A Web Store install starts with "Allow access to file URLs" off.
+  async S14(t) {
+    await t.relaunch({ detachable: true });
+    const id = new URL(t.ctx.origin).host;
+    // Changing the switch reloads the extension and closes its pages, so the settings page opens a new one.
+    const visit = async (fileAccess, state) => {
+      const settings = await t.ctx.browser.newPage();
+      await settings.goto('chrome://extensions/');
+      await sleep(800);
+      await settings.evaluate((id, fileAccess, settle) => {
+        const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        (async () => {
+          await pause(500);
+          // Without developer mode, Chrome disables an extension loaded from the command line when it reloads.
+          await chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true });
+          await chrome.developerPrivate.updateExtensionConfiguration({ extensionId: id, fileAccess });
+          await pause(settle);
+          window.open(`chrome-extension://${id}/sweep.html`);
+        })();
+      }, id, fileAccess, SETTLE_MS);
+      await t.ctx.unwatched(5000);
+      const page = (await t.ctx.browser.pages()).find((p) => p.url() === `${t.ctx.origin}sweep.html`);
+      check(page, 'Tab Sweep did not open after the switch changed');
+      const found = await page.$eval('#files', (n) => ({ state: n.dataset.state, visible: n.checkVisibility() }));
+      check(found.state === state && found.visible, `#files should show "${state}" with file access ${fileAccess}: ${JSON.stringify(found)}`);
+      return page;
+    };
+    const page = await visit(false, 'switch');
+    await page.click('#filesAction');
+    const opened = await waitFor(async () => (await t.ctx.browser.pages()).some((p) => p.url() === `chrome://extensions/?id=${id}`));
+    check(opened, 'the button did not open this extension’s settings page');
+    await visit(true, 'grant');
   },
 
   async S5(t) {

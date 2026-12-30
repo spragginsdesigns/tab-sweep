@@ -204,6 +204,18 @@ async function reopenAndDelete(api, candidate, options) {
   throw new SweepError("missing", "Chrome didn’t bring this group back from Recently closed. It may already be deleted.");
 }
 
+// Chrome won't let an extension open a saved group it can't find in Recently closed. The person
+// opens it instead. Returns the group they just opened if it is one of `targets`: it wasn't open
+// before, and its name, color and pages all match, so a new group an agent makes is never taken.
+export async function findOpened(api, targets, known) {
+  for (const group of await listOpenGroups(api)) {
+    if (known.has(group.id) || group.shared) continue;
+    const target = targets.find(item => group.tabIds.length >= item.urls.length && sameGroup(item, group));
+    if (target) return {target, group};
+  }
+  return null;
+}
+
 // settings.auto is "off", "match" (the title contains a listed fragment) or "all".
 export function matchesRule(title, settings = {}) {
   if (settings.auto === "all") return true;

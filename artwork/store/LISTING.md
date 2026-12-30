@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.0.0. The optional helpers are unchanged: Windows 1.2.0, Mac 1.1.2.
+Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.1.0. The optional helpers are unchanged: Windows 1.2.0, Mac 1.1.2.
 
 ## Store listing
 
@@ -23,7 +23,7 @@ If you’re keeping a group, choose Rename groups to give an open group a useful
 Good to know
 • With tab group sync on, a deletion also applies on your other devices.
 • Shared groups are left alone.
-• Chrome only lets extensions reach its 25 most recently closed tabs. Groups that closed before Tab Sweep was watching can be reopened from Chrome’s Tab groups menu and deleted in one click, or cleared in bulk with the optional desktop helper for Windows and Mac.
+• Chrome only lets extensions reach its 25 most recently closed tabs. To also see groups that synced from another computer or closed before Tab Sweep was watching, turn on “Allow access to file URLs” for it. Click one of those groups in Chrome and Tab Sweep deletes it as it opens. The optional desktop helper for Windows and Mac clears them in bulk.
 
 Group names and page addresses are processed on your device. Tab Sweep is free, open source, and works without an account.
 
@@ -61,7 +61,7 @@ Optional. This field accepts a YouTube URL. The gallery also works on its own.
 
 ### Single purpose
 
-Help people clean up the Chrome tab groups in their current profile by reviewing open and recently closed groups, deleting the ones they choose or name in a rule, and renaming an open group.
+Help people clean up the Chrome tab groups in their current profile by reviewing open and saved groups, deleting the ones they choose or name in a rule, and renaming an open group.
 
 ### storage justification
 
@@ -78,6 +78,10 @@ Requested when the person turns on closed group cleanup. Chrome has no API for a
 ### sessions justification (optional permission)
 
 Requested together with tabs. The extension reads Recently closed and restores one tab of a closed group, which makes Chrome reopen that saved group so the extension can delete it. It checks the reopened group’s pages against its note and deletes only an exact match.
+
+### Host permission justification (optional, file:///*)
+
+Chrome has no API that lists closed saved tab groups, including those synced from another computer. If the person turns on “Allow access to file URLs” and clicks Show every saved group, the extension reads the saved tab group records in the current Chrome profile’s Sync Data/LevelDB folder so it can list them. To find that profile it lists the usual Chrome profile folders and looks for its own storage in them. It opens no other files, writes nothing, requests no websites, and sends nothing off the device.
 
 ### nativeMessaging justification
 
@@ -147,6 +151,7 @@ Use a fresh Chrome profile on any desktop platform. Only use disposable groups i
 4. Click Rename groups, select QA open, and save a new name. Click Back to Tab Sweep and verify the new name.
 5. Click Select all, then Delete 2 groups. A window opens and closes at once while Chrome removes the closed group. Expect “2 groups deleted” and an empty Tab groups menu. An unrelated, ungrouped tab stays open.
 6. Automatic deletion: under When a group closes, choose Delete it if its name contains… and enter QA. Create a group named QA auto in its own window and close the window. Within a few seconds it is gone from Chrome’s Tab groups menu.
-7. Optional helper: the link at the bottom of Tab Sweep opens the helper page, which needs the helper from https://github.com/spragginsdesigns/tab-sweep/releases/latest. It is unchanged from version 1.2.0.
+7. Optional full list: click Open the setting, turn on Allow access to file URLs, and click the Tab Sweep icon again. Click Show every saved group. Saved groups that Tab Sweep never saw close, for example ones synced from another computer, now appear unticked under Closed, still saved in Chrome. Tick one, click Delete 1 group, then click that group in Chrome’s bookmarks bar. It opens and is deleted at once.
+8. Optional helper: the link at the bottom of Tab Sweep opens the helper page, which needs the helper from https://github.com/spragginsdesigns/tab-sweep/releases/latest. It is unchanged from version 1.2.0.
 
 Source and support: https://github.com/spragginsdesigns/tab-sweep

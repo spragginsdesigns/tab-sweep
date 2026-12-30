@@ -20,9 +20,11 @@ Version 2.0 adds two optional permissions, `tabs` and `sessions` (`tabGroups` wa
 
 The 2.0.0 submission carried the black cat icon and store art (`99425ee`, `c1bf351`) and the 2.0 privacy justifications from [LISTING.md](artwork/store/LISTING.md). Austin entered the dashboard fields himself. The store description he submitted is his own rewrite ("Keep your Chrome tab groups under control.", with Key features and How it works sections), not the description in LISTING.md. The GitHub v2.0.0 release bundle still has the earlier folder-stack icon.
 
-Checked 2026-12-30: the store installs a 2.0.0 with the folder-stack icon and the pre-cat `review.css`, so the live package is not the one built from `99425ee`, although the listing shows the cat. The scripts and pages are identical. 2.0.1 is the next upload and will be the first installed build with the cat.
+Checked 2026-12-30: the store installs a 2.0.0 with the folder-stack icon and the pre-cat `review.css`, so the live package is not the one built from `99425ee`, although the listing shows the cat. The scripts and pages are identical. 2.1.0 is the next upload and will be the first installed build with the cat.
 
-2.0.1 stops the page from saying there are no tab groups when it only knows of none. Chrome gives extensions no way to list closed saved groups, so groups synced from another computer, or brought back by one after a deletion, never appear in Tab Sweep. The page now says so and links to the helper’s full review. Not submitted yet.
+2.0.1 stops the page from saying there are no tab groups when it only knows of none. It was never submitted, and 2.1.0 replaces it.
+
+2.1.0 lists every saved group, including ones synced from another computer, by reading Chrome’s own saved-group files. It adds `file:///*` as an optional host permission. Chrome reports the same install warnings for this manifest as for 2.0.1, so existing installs should update without being disabled. The permission does nothing until the person turns on **Allow access to file URLs** and clicks **Show every saved group**. Before uploading, enter the new host permission justification and test instructions from [LISTING.md](artwork/store/LISTING.md), and check once by hand that a saved group clicked in the bookmarks bar is deleted as it opens. Not submitted yet.
 
 ## Mac helper
 
