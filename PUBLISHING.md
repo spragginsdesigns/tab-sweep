@@ -24,7 +24,9 @@ Checked 2026-12-30: the store installs a 2.0.0 with the folder-stack icon and th
 
 2.0.1 stops the page from saying there are no tab groups when it only knows of none. It was never submitted, and 2.1.0 replaces it.
 
-2.1.0 lists every saved group, including ones synced from another computer, by reading Chrome’s own saved-group files. It adds `file:///*` as an optional host permission. Chrome reports the same install warnings for this manifest as for 2.0.1, so existing installs should update without being disabled. The permission does nothing until the person turns on **Allow access to file URLs** and clicks **Show every saved group**. Before uploading, enter the new host permission justification and test instructions from [LISTING.md](artwork/store/LISTING.md), and check once by hand that a saved group clicked in the bookmarks bar is deleted as it opens. Not submitted yet.
+2.1.0 lists every saved group, including ones synced from another computer, by reading Chrome’s own saved-group files. It adds `file:///*` as an optional host permission. Chrome reports the same install warnings for this manifest as for 2.0.1, so existing installs should update without being disabled. The permission does nothing until the person turns on **Allow access to file URLs** and clicks **Show every saved group**. Before uploading, enter the new host permission justification and test instructions from [LISTING.md](artwork/store/LISTING.md).
+
+Hand check of the 2.1.0 ZIP on 2026-12-31, in a fresh Chrome for Testing profile on Windows: both permission prompts were accepted in Chrome’s own dialogs, **Show every saved group** needed no further prompt, and a left click on a closed group in the bookmarks bar opened it and Tab Sweep deleted it. The unticked group stayed saved. The [privacy policy](https://www.spragginsdesigns.xyz/privacy/tab-sweep) has covered the saved-group files since the same day.
 
 ## Mac helper
 

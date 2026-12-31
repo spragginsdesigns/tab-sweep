@@ -129,7 +129,7 @@ No sign-in is required. Leave the username and password fields empty.
 
 ### Additional instructions
 
-No helper or login is needed. Use a fresh Chrome profile. Open Tab Sweep and click Allow tab group access, then Allow closed group cleanup. Create two named tab groups. Move one to its own window and close that window. In Tab Sweep the open group is under Open now and the closed one under Closed, still saved in Chrome. Click Select all, then Delete 2 groups. Both disappear from Chrome’s Tab groups menu.
+No login or helper needed. Use a fresh profile. Open Tab Sweep, click Allow tab group access, then Allow closed group cleanup. Make two named groups and close one group’s window. Click Select all, then Delete 2 groups. Both leave Chrome’s Tab groups menu. To list groups it never saw close: click Open the setting, turn on Allow access to file URLs, click the Tab Sweep icon, then Show every saved group. Tick one, click Delete, then click it in the bookmarks bar. It’s deleted as it opens.
 
 ## Store images
 
