@@ -63,9 +63,11 @@ Optional. This field accepts a YouTube URL. The gallery also works on its own.
 
 Help people clean up the Chrome tab groups in their current profile by reviewing open and saved groups, deleting the ones they choose or name in a rule, and renaming an open group.
 
+The optional host permission file:///* serves the same purpose. Chrome has no API that lists closed saved tab groups, including those synced from another computer. If the person turns on "Allow access to file URLs" and clicks Show every saved group, the extension reads the saved tab group records in the current Chrome profile's Sync Data/LevelDB folder so it can list them. To find that profile it lists the usual Chrome profile folders and looks for its own storage in them. It opens no other files, writes nothing to them, requests no websites, and sends nothing off the device.
+
 ### storage justification
 
-Stores the person’s automatic-deletion rule and a local note of each open group (name, color and page addresses), so a group can be matched after it closes. Nothing is synced or transmitted.
+Stores the person's automatic-deletion rule and a local note of each open group (name, color and page addresses), so a group can be matched after it closes. If the person uses Show every saved group, it also stores the location of their Chrome profile folder and a random marker used to recognize that profile. Nothing is synced or transmitted.
 
 ### tabGroups justification (optional permission)
 
@@ -80,6 +82,8 @@ Requested when the person turns on closed group cleanup. Chrome has no API for a
 Requested together with tabs. The extension reads Recently closed and restores one tab of a closed group, which makes Chrome reopen that saved group so the extension can delete it. It checks the reopened group’s pages against its note and deletes only an exact match.
 
 ### Host permission justification (optional, file:///*)
+
+The dashboard shows no field for an optional host permission (checked 2026-12-31), so this explanation is entered under Single purpose. Use this text if a field appears.
 
 Chrome has no API that lists closed saved tab groups, including those synced from another computer. If the person turns on “Allow access to file URLs” and clicks Show every saved group, the extension reads the saved tab group records in the current Chrome profile’s Sync Data/LevelDB folder so it can list them. To find that profile it lists the usual Chrome profile folders and looks for its own storage in them. It opens no other files, writes nothing, requests no websites, and sends nothing off the device.
 
