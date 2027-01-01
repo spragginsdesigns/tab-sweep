@@ -6,7 +6,7 @@ Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.2.0. The 
 
 ### Description
 
-The 2.0.0 submission on 2026-12-17 used Austin's own rewrite of this description, entered in the dashboard (see the submissions table in [PUBLISHING.md](../../PUBLISHING.md)). The text below is the earlier draft.
+The 2.0.0 submission on 2026-12-17 used Austin's own rewrite of this description, entered in the dashboard (see the submissions table in [PUBLISHING.md](../../PUBLISHING.md)). The 2.2.0 submission on 2027-01-01 kept it. The text below is the earlier draft.
 
 Delete the saved Chrome tab groups left behind after a coding session, by hand or automatically, and rename the ones you keep.
 
@@ -156,6 +156,6 @@ Use a fresh Chrome profile on any desktop platform. Only use disposable groups i
 5. Click Select all, then Delete 2 groups. A window opens and closes at once while Chrome removes the closed group. Expect “2 groups deleted” and an empty Tab groups menu. An unrelated, ungrouped tab stays open.
 6. Automatic deletion: under When a group closes, choose Delete it if its name contains… and enter QA. Create a group named QA auto in its own window and close the window. Within a few seconds it is gone from Chrome’s Tab groups menu.
 7. Optional full list: click Open the setting, turn on Allow access to file URLs, and click the Tab Sweep icon again. Click Show every saved group. Saved groups that Tab Sweep never saw close, for example ones synced from another computer, now appear unticked under Closed, still saved in Chrome. Tick one, click Delete 1 group, then click that group in Chrome’s bookmarks bar. It opens and is deleted at once.
-8. Optional helper: the link at the bottom of Tab Sweep opens the helper page, which needs the helper from https://github.com/spragginsdesigns/tab-sweep/releases/latest. It is unchanged from version 1.2.0.
+8. Optional helper: Review every saved group, under Desktop helper, opens the helper page, which needs the helper from https://github.com/spragginsdesigns/tab-sweep/releases/latest. It is unchanged from version 1.2.0.
 
 Source and support: https://github.com/spragginsdesigns/tab-sweep

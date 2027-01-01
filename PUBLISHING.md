@@ -18,6 +18,7 @@ Version 2.0 adds two optional permissions, `tabs` and `sessions` (`tabGroups` wa
 |---|---|---|---|
 | 2026-12-17, 2:41 PM PT | 2.0.0 | `Tab-Sweep-Web-Store-2.0.0.zip` built from `99425ee`, SHA-256 `b96f3a9a3ed045243ac2a284d6842c13bfb08343b69f9fd43e36c6cb2b4dc8c7` | Published, live by 2026-12-18 |
 | 2026-12-31, about 12:20 PM PT | 2.1.0 | `Tab-Sweep-Web-Store-2.1.0.zip` built from `d51890d`, SHA-256 `8930da69748f57ff0dccdb107ce4dfb91fbed5c5c8145785c04580fe967244a6` | Published the same day |
+| 2027-01-01, about 8:49 AM PT | 2.2.0 | `Tab-Sweep-Web-Store-2.2.0.zip` built from `f269b47`, SHA-256 `4b52cec630970947a812a4038e3f773bb6acfaa1de872629f3df2bb270557dec` | Pending review |
 
 The 2.0.0 submission carried the black cat icon and store art (`99425ee`, `c1bf351`) and the 2.0 privacy justifications from [LISTING.md](artwork/store/LISTING.md). Austin entered the dashboard fields himself. The store description he submitted is his own rewrite ("Keep your Chrome tab groups under control.", with Key features and How it works sections), not the description in LISTING.md. The GitHub v2.0.0 release bundle still has the earlier folder-stack icon.
 
@@ -31,7 +32,9 @@ Hand check of the 2.1.0 ZIP on 2026-12-31, in a fresh Chrome for Testing profile
 
 2.1.1 points the manifest’s `homepage_url` at the Chrome Web Store listing, so **Open extension website** on Chrome’s extension details page opens the store instead of the portfolio. Nothing else in the extension changes, and it asks for no new permissions. The listing’s own Homepage URL field still points to the portfolio. It was never submitted, and 2.2.0 replaces it.
 
-2.2.0 redesigns the three extension pages as a dark dashboard, from Austin’s Stitch design “Tab Sweep Dashboard”. The main page gains counts, a filter for open and closed groups, and a selected count. **Delete** only acts on groups the filter shows. The footer has a Buy Me a Coffee button that links to https://buymeacoffee.com/spragginsdesigns. The fonts and the button image ship in the package, so opening a page still contacts no one. It includes the 2.1.1 link fix and asks for no new permissions. Upload the three new screenshots from [artwork/store](artwork/store) with it. Not submitted yet.
+2.2.0 redesigns the three extension pages as a dark dashboard, from Austin’s Stitch design “Tab Sweep Dashboard”. The main page gains counts, a filter for open and closed groups, and a selected count. **Delete** only acts on groups the filter shows. The footer has a Buy Me a Coffee button that links to https://buymeacoffee.com/spragginsdesigns. The fonts and the button image ship in the package, so opening a page still contacts no one. It includes the 2.1.1 link fix and asks for no new permissions. Austin submitted it with the three rebuilt screenshots from [artwork/store](artwork/store) and left the store description as it was.
+
+Checked before the 2.2.0 submission on 2027-01-01: 46 unit tests and 17 browser scenarios passed on Windows, including S16, which covers the new filter. The ZIP loaded in Chrome for Testing without manifest errors. The permission prompts weren’t clicked through by hand again, and the helper page was checked for appearance only, without a helper connected. The code behind both is unchanged since 2.1.0.
 
 ## Mac helper
 

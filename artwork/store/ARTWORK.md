@@ -6,10 +6,12 @@ The three 1280 × 800 screenshots are ad layouts that ChatGPT drew for Austin on
 
 They're built in two steps, and both run again after any change to the pages or the icon:
 
-1. `node scripts/store-gallery.mjs` opens the shipped extension pages in Chrome for Testing with a throwaway profile and fictional group names, and writes framed captures to `captures/`.
+1. `node scripts/store-gallery.mjs` opens the shipped extension pages in Chrome for Testing with a throwaway profile and fictional group names, and writes framed captures to `captures/`. The layouts crop the sides and top of a capture, so the script adds padding there. It also scrolls the first and third captures to the part of the page their headline describes.
 2. `node scripts/render-promos.mjs` swaps those captures, the current 128 px icon and the name "Tab Sweep" into each layout and writes `01-review.jpg`, `02-rename.jpg` and `03-sweep.jpg`. ChatGPT's set said "Tab Sweeper" and showed the old icons, which is why these are swapped at render time. JPEG keeps the files free of the alpha channel the store rejects.
 
 ChatGPT's fourth layout, "Clear all your saved groups", shows the 1.x page that 2.0 replaced, so it isn't used.
+
+The screenshots were last rebuilt on 2027-01-01 for the 2.2.0 dashboard. The pages have been dark only since that version.
 
 ## Promotional images (2026-12-17)
 
