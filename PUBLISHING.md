@@ -56,6 +56,8 @@ When only the extension changed, download the last release’s files into an emp
 
 When the Windows helper changed too, build it first as described under [Windows helper](#windows-helper), then pass the new `Tab-Sweep-Helper.msi` as a third argument.
 
+2.2.1 was published this way on 2027-01-01 to fix the Windows helper. Its installer is unsigned. The extension differs from 2.2.0 only in its version number, and 2.2.1 was not submitted to the Chrome Web Store. Before it became the latest release, the smoke test passed in 6 of 6 runs, one of them with the store ID and the 2.2.0 extension. Upgrading from the 1.2.0 installer left only 2.2.1 installed on 4 machines, and 16 of 16 browser tests passed after it. The Mac helper is the same notarized build and passed `codesign`, `stapler` and Gatekeeper again.
+
 ## Mac helper
 
 Austin Spraggins is the author. LineCrush Inc signs the distributed helper using Apple Developer ID. Set `TAB_SWEEP_SIGNING_IDENTITY` to the full signing identity and `TAB_SWEEP_NOTARY_PROFILE` to its notarytool Keychain profile, then run `./scripts/package-notarized.sh`.
