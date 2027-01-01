@@ -76,6 +76,7 @@ LineCrush Inc signs the Mac helper for Austin Spraggins using Apple Developer ID
 | **Manifest file is missing** | Select the exact **extension** folder. The outer download folder holds the installer. |
 | **Allow menu access** (helper) | Enable the installed helper in macOS privacy settings, return to Chrome, and click **Check again**. |
 | **The switch is already on** after installing a different helper build | In the same privacy pane, select the old **Tab Sweep Helper** entry and remove it with **−**. Click **+** and add the installed helper path above. Approve the macOS prompt and click **Check again**. |
+| **Finish Chrome’s confirmation, then refresh** (Windows helper) | The helper couldn’t close Chrome’s own **Delete tab group?** dialog. Click **Delete group** there, then **Refresh** in Tab Sweep and carry on. |
 | **Connect the Mac helper** | Run the installer under the same macOS account that runs Chrome. |
 | **I installed an update** | Click **Reload** on Tab Sweep at `chrome://extensions`, then reopen it from the toolbar. |
 

@@ -8,6 +8,14 @@ Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.2.0. The 
 
 The 2.0.0 submission on 2026-12-17 used Austin's own rewrite of this description, entered in the dashboard (see the submissions table in [PUBLISHING.md](../../PUBLISHING.md)). The 2.2.0 submission on 2027-01-01 kept it. The text below is the earlier draft.
 
+For the next submission, Austin wants a Buy Me a Coffee link in his description. It goes after the privacy policy link and before "Built by Austin Spraggins":
+
+```text
+Support Tab Sweep
+If it saves you some time, you can buy me a coffee.
+https://buymeacoffee.com/spragginsdesigns
+```
+
 Delete the saved Chrome tab groups left behind after a coding session, by hand or automatically, and rename the ones you keep.
 
 Claude Code, Codex, and OpenCode can open a Chrome group to test a checkout, reproduce a bug, or check a layout. The work ends, but Chrome keeps the group saved in your bookmarks bar even after its window closes. Tab Sweep cleans them up.

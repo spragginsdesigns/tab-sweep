@@ -40,6 +40,10 @@ Checked before the 2.2.0 submission on 2027-01-01: 46 unit tests and 17 browser 
 
 When only the extension changed, download the last release’s files into an empty folder and run `python scripts/repack-release.py <that tag> <folder>` from a commit holding the new version. It reuses the notarized Mac helper and the Windows installer byte for byte, writes the new ZIPs and `SHA256SUMS` to `dist/`, and stops if the helper source changed since that tag. Publish the files as a prerelease, run the Windows release smoke test below, then make the release the latest.
 
+2.2.0 was published this way on 2027-01-01 from `df1a54a`, with the helpers from v2.0.0. Its Mac ZIP was extracted on macOS 27.3, where the helper passed `codesign`, `stapler` and Gatekeeper, and both extension IDs were accepted.
+
+**Known issue: the Windows helper sometimes can’t confirm a delete.** It stops with “Finish Chrome’s confirmation, then refresh.” and leaves Chrome’s dialog open. In the smoke test on Chrome for Testing 159.0.8154.112 on 2027-01-01, this happened in 1 of 18 runs of 2.0.0 and 3 of 15 runs of 2.2.0. The helper is the same file in both, so the bug predates the redesign. Whether the new page makes it more frequent is not settled. The likely cause, not yet proven, is that the helper presses the button before Chrome accepts input on a dialog it has just opened. See `Remove` in [Helper.cs](windows/Helper.cs). Rerun a smoke test that fails with this message. Any other failure needs investigating.
+
 ## Mac helper
 
 Austin Spraggins is the author. LineCrush Inc signs the distributed helper using Apple Developer ID. Set `TAB_SWEEP_SIGNING_IDENTITY` to the full signing identity and `TAB_SWEEP_NOTARY_PROFILE` to its notarytool Keychain profile, then run `./scripts/package-notarized.sh`.
