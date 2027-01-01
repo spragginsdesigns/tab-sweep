@@ -1,6 +1,6 @@
 # Chrome Web Store listing
 
-Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.1.0. The optional helpers are unchanged: Windows 1.2.0, Mac 1.1.2.
+Publisher: Austin Spraggins · Spraggins Designs. Package: Tab Sweep 2.1.1. The optional helpers are unchanged: Windows 1.2.0, Mac 1.1.2.
 
 ## Store listing
 

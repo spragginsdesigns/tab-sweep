@@ -29,6 +29,8 @@ Checked 2026-12-30: the store installs a 2.0.0 with the folder-stack icon and th
 
 Hand check of the 2.1.0 ZIP on 2026-12-31, in a fresh Chrome for Testing profile on Windows: both permission prompts were accepted in Chrome’s own dialogs, **Show every saved group** needed no further prompt, and a left click on a closed group in the bookmarks bar opened it and Tab Sweep deleted it. The unticked group stayed saved. The [privacy policy](https://www.spragginsdesigns.xyz/privacy/tab-sweep) has covered the saved-group files since the same day.
 
+2.1.1 points the manifest’s `homepage_url` at the Chrome Web Store listing, so **Open extension website** on Chrome’s extension details page opens the store instead of the portfolio. Nothing else in the extension changes, and it asks for no new permissions. The listing’s own Homepage URL field still points to the portfolio. Not submitted yet.
+
 ## Mac helper
 
 Austin Spraggins is the author. LineCrush Inc signs the distributed helper using Apple Developer ID. Set `TAB_SWEEP_SIGNING_IDENTITY` to the full signing identity and `TAB_SWEEP_NOTARY_PROFILE` to its notarytool Keychain profile, then run `./scripts/package-notarized.sh`.
