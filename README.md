@@ -8,6 +8,8 @@ Claude and Codex kept leaving tab groups in my Chrome bookmarks bar. Closing the
 
 **[Add Tab Sweep to Chrome](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk)** · **[Download Tab Sweep for Mac](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Mac.zip)** · **[Download Tab Sweep for Windows](https://github.com/spragginsdesigns/tab-sweep/releases/latest/download/Tab-Sweep-Windows.zip)** · [Release notes](https://github.com/spragginsdesigns/tab-sweep/releases/latest)
 
+<a href="https://buymeacoffee.com/spragginsdesigns"><img src="extension/images/buy-me-a-coffee.png" width="143" height="40" alt="Buy me a coffee"></a>
+
 Tab Sweep 2 deletes groups through Chrome’s own extension APIs. It doesn’t open menus, move your pointer, or need a helper app for everyday cleanup. It works in desktop Chrome on Windows, macOS, Linux and ChromeOS.
 
 ## Install
