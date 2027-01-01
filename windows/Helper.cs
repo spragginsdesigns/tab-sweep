@@ -20,6 +20,7 @@ namespace TabSweep {
         [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int capacity);
         [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+        [DllImport("user32.dll")] static extern uint GetDoubleClickTime();
         [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
 
         readonly IntPtr window;
@@ -162,13 +163,24 @@ namespace TabSweep {
             ownsMenu = false;
             // Only accept Chrome's native single-group delete confirmation in the reviewed window.
             var dialog = Poll(FindDeleteDialog, 750);
-            if (dialog != null) {
+            if (dialog != null) Confirm();
+        }
+        void Confirm() {
+            // Chrome silently drops a press on a dialog that appeared less than one double-click interval ago
+            // (InputEventActivationProtector), and can restart that interval when another window moves or closes.
+            // Wait it out, and press again only if the same dialog is still open well after the last press.
+            int guard = (int)GetDoubleClickTime() + 150;
+            for (int attempt = 0; attempt < 3; attempt++) {
+                Thread.Sleep(guard);
+                var dialog = Poll(FindDeleteDialog, 200);
+                if (dialog == null) return; // Already answered. The caller checks what was deleted.
                 var confirm = NativeTree(dialog, 10).SingleOrDefault(e => Named(e, ControlType.Button, "Delete group"));
-                if (confirm == null) throw new InvalidOperationException("Finish Chrome's confirmation, then refresh.");
+                if (confirm == null) break;
                 Wait(() => confirm.Current.IsEnabled ? confirm : null, "Chrome's confirmation is waiting for input.");
                 Invoke(confirm);
-                Wait(() => FindDeleteDialog() == null ? "closed" : null, "Finish Chrome's confirmation, then refresh.");
+                if (Poll(() => FindDeleteDialog() == null ? "closed" : null, 2000) != null) return;
             }
+            throw new InvalidOperationException("Finish Chrome's confirmation, then refresh.");
         }
         AutomationElement FindDeleteDialog() {
             return NativeTree(root, 12).FirstOrDefault(e => e.Current.ClassName == "RootView" && e.Current.Name == "Delete tab group?" &&

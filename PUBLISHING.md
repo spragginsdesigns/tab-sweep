@@ -54,7 +54,7 @@ When only the extension changed, download the last release’s files into an emp
 
 2.2.0 was published this way on 2027-01-01 from `df1a54a`, with the helpers from v2.0.0. Its Mac ZIP was extracted on macOS 27.3, where the helper passed `codesign`, `stapler` and Gatekeeper, and both extension IDs were accepted.
 
-**Known issue: the Windows helper sometimes can’t confirm a delete.** It stops with “Finish Chrome’s confirmation, then refresh.” and leaves Chrome’s dialog open. In the smoke test on Chrome for Testing 159.0.8154.112 on 2027-01-01, this happened in 1 of 18 runs of 2.0.0 and 3 of 15 runs of 2.2.0. The helper is the same file in both, so the bug predates the redesign. Whether the new page makes it more frequent is not settled. The likely cause, not yet proven, is that the helper presses the button before Chrome accepts input on a dialog it has just opened. See `Remove` in [Helper.cs](windows/Helper.cs). Rerun a smoke test that fails with this message. Any other failure needs investigating.
+When the Windows helper changed too, build it first as described under [Windows helper](#windows-helper), then pass the new `Tab-Sweep-Helper.msi` as a third argument.
 
 ## Mac helper
 
@@ -67,5 +67,7 @@ The script uses hardened runtime and a secure timestamp, waits for Apple to acce
 Build on Windows with `.\scripts\package-windows.ps1 -Wix path\to\wix.exe` (WiX Toolset 4). Publish `Tab-Sweep-Helper.msi` and `Tab-Sweep-Windows.zip` alongside the Mac ZIP. The MSI installs per user and registers both extension IDs in HKCU. Document the Authenticode status of the actual MSI in each release.
 
 With the MSI installed, run `python tests/windows-browser.py --chrome path/to/chrome.exe --driver path/to/chromedriver.exe --extension extension` on an interactive desktop. Use matching Chrome for Testing and ChromeDriver binaries and an environment with Selenium 4.54 or newer. The test creates its own signed-out profile and disposable groups.
+
+**Why the helper waits before confirming.** Chrome ignores presses on a dialog’s buttons for one Windows double-click interval after the dialog appears, and a UI Automation press counts as a mouse click ([InputEventActivationProtector](https://chromium.googlesource.com/chromium/src/+/refs/tags/159.0.8154.112/ui/views/input_event_activation_protector.cc)). The press is dropped without an error. Helpers before 2.2.1 pressed as soon as they found the dialog, so they sometimes stopped with “Finish Chrome’s confirmation, then refresh.” The Mac helper already waited 0.7 seconds, and Chrome’s interval there is fixed at 0.5. Pass `--double-click-ms 3000` to the browser test to force the problem. On 2027-01-01 with Chrome for Testing 159.0.8154.112, the old helper failed 12 of 12 runs that way and the fixed one passed 12 of 12. The smoke test includes this check.
 
 The manual **Windows release smoke test** workflow downloads the public release, checks its SHA-256, installs the MSI and exercises the bundled extension on a clean Windows desktop. Set `store_ref` to the tag or commit for an additional run using the Chrome Web Store identity.

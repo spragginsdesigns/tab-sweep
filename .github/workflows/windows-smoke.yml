@@ -45,6 +45,10 @@ jobs:
           python tests/native-origins.py "$env:LOCALAPPDATA\Spraggins Designs\Tab Sweep\TabSweepHelper.exe"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tests/windows-browser.py --chrome "$env:RUNNER_TEMP\chrome-win64\chrome.exe" --driver "$env:RUNNER_TEMP\chromedriver-win64\chromedriver.exe" --extension "$env:RUNNER_TEMP\bundle\extension"
+      - name: Test that the helper waits until Chrome accepts the confirmation
+        shell: pwsh
+        run: |
+          python tests/windows-browser.py --double-click-ms 3000 --chrome "$env:RUNNER_TEMP\chrome-win64\chrome.exe" --driver "$env:RUNNER_TEMP\chromedriver-win64\chromedriver.exe" --extension "$env:RUNNER_TEMP\bundle\extension"
       - uses: actions/checkout@v4
         if: ${{ inputs.store_ref != '' }}
         with:

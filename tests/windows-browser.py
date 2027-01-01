@@ -3,6 +3,7 @@ The everyday sweep needs no helper and is covered by tests/e2e.
 Run with the MSI installed, Python + selenium>=4.54, and matching Chrome/ChromeDriver binaries.
 """
 import argparse
+import atexit
 import ctypes
 from ctypes import wintypes
 import json
@@ -19,7 +20,12 @@ parser.add_argument("--driver", required=True)
 parser.add_argument("--extension", required=True)
 parser.add_argument("--rename", action="store_true", help="Exercise renaming too. Approve the test browser’s optional group permission when prompted.")
 parser.add_argument("--expected-id", default="kekjkidofljffdgdlgcandjlidbhhoog", choices=["kekjkidofljffdgdlgcandjlidbhhoog", "akmhckjnngnifamllnccppgceofgamlk"])
+parser.add_argument("--double-click-ms", type=int, help="Set the Windows double-click time for this run. Chrome ignores presses on a new dialog for that long, so a high value exposes a helper that confirms too early.")
 args = parser.parse_args()
+if args.double_click_ms:
+    atexit.register(ctypes.windll.user32.SetDoubleClickTime, ctypes.windll.user32.GetDoubleClickTime())
+    assert ctypes.windll.user32.SetDoubleClickTime(args.double_click_ms), "Could not set the double-click time"
+    print("Double-click time:", ctypes.windll.user32.GetDoubleClickTime(), "ms", flush=True)
 fixture_id = "Tab Sweep test fixture"
 with TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     base = Path(temp)
