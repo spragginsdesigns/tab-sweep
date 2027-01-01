@@ -14,7 +14,7 @@ Tab Sweep 2 deletes groups through Chrome’s own extension APIs. It doesn’t o
 
 Add Tab Sweep from the [Chrome Web Store](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk), pin it from Chrome’s puzzle-piece menu, and click its toolbar icon. The first time, click **Allow tab group access**.
 
-To install from GitHub instead, download a ZIP above, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the **extension** folder containing `manifest.json`. The ZIPs on GitHub still contain extension 2.0.0, without the full saved-group list or the new design. For the newest code, use the **extension** folder from this repository instead.
+To install from GitHub instead, download a ZIP above, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the **extension** folder containing `manifest.json`.
 
 ## Use it
 

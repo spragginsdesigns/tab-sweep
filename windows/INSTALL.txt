@@ -13,7 +13,7 @@ Allow closed group cleanup to also delete groups after their window closes, by h
 automatically by name. Chrome may sync deletions to other devices.
 
 The helper is only for clearing an old backlog of saved groups that closed before Tab Sweep could
-see them. Open it from the link at the bottom of Tab Sweep. It needs desktop Google Chrome with
+see them. Open it from Review every saved group in Tab Sweep. It needs desktop Google Chrome with
 English menus, operates Chrome's Tab groups menu and moves the pointer while it runs, so keep the
 review window in front until it finishes.
 

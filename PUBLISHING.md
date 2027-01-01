@@ -36,6 +36,10 @@ Hand check of the 2.1.0 ZIP on 2026-12-31, in a fresh Chrome for Testing profile
 
 Checked before the 2.2.0 submission on 2027-01-01: 46 unit tests and 17 browser scenarios passed on Windows, including S16, which covers the new filter. The ZIP loaded in Chrome for Testing without manifest errors. The permission prompts weren’t clicked through by hand again, and the helper page was checked for appearance only, without a helper connected. The code behind both is unchanged since 2.1.0.
 
+## GitHub release
+
+When only the extension changed, download the last release’s files into an empty folder and run `python scripts/repack-release.py <that tag> <folder>` from a commit holding the new version. It reuses the notarized Mac helper and the Windows installer byte for byte, writes the new ZIPs and `SHA256SUMS` to `dist/`, and stops if the helper source changed since that tag. Publish the files as a prerelease, run the Windows release smoke test below, then make the release the latest.
+
 ## Mac helper
 
 Austin Spraggins is the author. LineCrush Inc signs the distributed helper using Apple Developer ID. Set `TAB_SWEEP_SIGNING_IDENTITY` to the full signing identity and `TAB_SWEEP_NOTARY_PROFILE` to its notarytool Keychain profile, then run `./scripts/package-notarized.sh`.
