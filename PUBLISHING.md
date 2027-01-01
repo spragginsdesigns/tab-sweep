@@ -29,7 +29,9 @@ Checked 2026-12-30: the store installs a 2.0.0 with the folder-stack icon and th
 
 Hand check of the 2.1.0 ZIP on 2026-12-31, in a fresh Chrome for Testing profile on Windows: both permission prompts were accepted in Chrome’s own dialogs, **Show every saved group** needed no further prompt, and a left click on a closed group in the bookmarks bar opened it and Tab Sweep deleted it. The unticked group stayed saved. The [privacy policy](https://www.spragginsdesigns.xyz/privacy/tab-sweep) has covered the saved-group files since the same day.
 
-2.1.1 points the manifest’s `homepage_url` at the Chrome Web Store listing, so **Open extension website** on Chrome’s extension details page opens the store instead of the portfolio. Nothing else in the extension changes, and it asks for no new permissions. The listing’s own Homepage URL field still points to the portfolio. Not submitted yet.
+2.1.1 points the manifest’s `homepage_url` at the Chrome Web Store listing, so **Open extension website** on Chrome’s extension details page opens the store instead of the portfolio. Nothing else in the extension changes, and it asks for no new permissions. The listing’s own Homepage URL field still points to the portfolio. It was never submitted, and 2.2.0 replaces it.
+
+2.2.0 redesigns the three extension pages as a dark dashboard, from Austin’s Stitch design “Tab Sweep Dashboard”. The main page gains counts, a filter for open and closed groups, and a selected count. **Delete** only acts on groups the filter shows. The footer has a Buy Me a Coffee button that links to https://buymeacoffee.com/spragginsdesigns. The fonts and the button image ship in the package, so opening a page still contacts no one. It includes the 2.1.1 link fix and asks for no new permissions. Upload the three new screenshots from [artwork/store](artwork/store) with it. Not submitted yet.
 
 ## Mac helper
 

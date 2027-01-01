@@ -328,8 +328,30 @@ export const scenarios = {
     const s = await sweepState(page);
     check(!rowFor(s.open, g.title) && !rowFor(s.closed, g.title), `precondition: the group should be unknown to the page: ${JSON.stringify(s)}`);
     check(!/no tab groups/i.test(s.summary), `summary claims there are no groups while Chrome has one saved: ${JSON.stringify(s.summary)}`);
-    const pointer = await page.$eval('#lists a[href="review.html"]', (a) => a.checkVisibility()).catch(() => false);
-    check(pointer, 'the lists do not point to the review of every saved group');
+    const pointer = await page.$eval('#helper a[href="review.html"]', (a) => a.checkVisibility()).catch(() => false);
+    check(pointer, 'the page does not point to the review of every saved group');
+  },
+
+  // A closed group starts ticked. Filtered off screen it must be neither counted nor deleted.
+  async S16(t) {
+    const open = await makeGroup(t.ctx, { title: 'Filter Open', tabs: 2 });
+    const closed = await makeGroup(t.ctx, { title: 'Filter Closed', tabs: 1, newWindow: true });
+    await sleep(SETTLE_MS);
+    await closeWindow(t.ctx, closed.windowId);
+    await sleep(SETTLE_MS);
+    const page = await openSweep(t.ctx);
+    const before = await waitClosedRow(page, closed.title);
+    check(rowFor(before.closed, closed.title).checked, 'precondition: the closed group starts ticked');
+    await page.click('#filters [data-show="open"]');
+    const label = () => page.$eval('#primary', (b) => b.textContent.trim());
+    check((await sweepState(page)).primaryDisabled, `Delete is enabled by a hidden ticked group: "${await label()}"`);
+    await page.click('#selectAll');
+    check((await label()) === 'Delete 1 group', `select all counted a hidden group: "${await label()}"`);
+    await expectDone(page, await clickPrimary(page));
+    await expectInStore(t.udd, open.title, false, { why: 'the visible group was deleted' });
+    await expectInStore(t.udd, closed.title, true, { why: 'the group hidden by the filter was kept' });
+    await page.click('#filters [data-show="all"]');
+    await waitClosedRow(page, closed.title);
   },
 
   // With file access on, Chrome's own list shows a group Tab Sweep never saw. Opening it (here by

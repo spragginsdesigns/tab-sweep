@@ -18,7 +18,7 @@ To install from GitHub instead, download a ZIP above, open `chrome://extensions`
 
 ## Use it
 
-- **Delete open groups.** Click Tab Sweep in the toolbar. Tick the groups you’re done with and click **Delete**. Chrome removes each group and its saved copy at once. Untick **Close the tabs of open groups too** to keep the tabs and only drop the group.
+- **Delete open groups.** Click Tab Sweep in the toolbar. Tick the groups you’re done with and click **Delete**. Use **Open now** and **Closed & saved** to show one list at a time. Groups you’ve filtered out are never deleted. Chrome removes each group and its saved copy at once. Untick **Close the tabs of open groups too** to keep the tabs and only drop the group.
 - **Delete closed groups.** Chrome keeps a group saved after its window closes, which is how agents leave them behind. Click **Allow closed group cleanup** once. From then on Tab Sweep remembers each group that closes and lists it under **Closed, still saved in Chrome**, already ticked. Deleting one reopens it for an instant so Chrome can remove it.
 - **See every saved group.** Chrome doesn’t tell extensions about a closed group that synced from another computer or that closed before Tab Sweep was watching. To list those too, click **Open the setting**, turn on **Allow access to file URLs** for Tab Sweep, click its toolbar icon again and then **Show every saved group**. Chrome won’t let an extension open these groups, so you do that part: tick them, click **Delete**, then click each one in Chrome’s bookmarks bar or **Tab groups** menu. Tab Sweep deletes it as it opens.
 - **Let it run on its own.** Under **When a group closes**, choose **Delete it if its name contains…** and enter the names your agents use, such as `Claude, Codex`. Those groups are deleted about a second after they close. You can also delete every group as it closes. A group that closes along with the last Chrome window is deleted when you next open a window, and anything still waiting when Chrome quits stays in the list for you to decide.
@@ -131,4 +131,4 @@ Remove Tab Sweep from `chrome://extensions`. That is all there is to remove unle
 - `~/Library/Application Support/Tab Sweep`
 - `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.tabsweep.helper.json`
 
-[Privacy](https://www.spragginsdesigns.xyz/privacy/tab-sweep) · [MIT license](LICENSE).
+[Privacy](https://www.spragginsdesigns.xyz/privacy/tab-sweep) · [MIT license](LICENSE). The bundled Manrope, Instrument Sans and Fira Code fonts are under the [SIL Open Font License](extension/fonts), and the icons are Google’s Material Symbols (Apache 2.0).

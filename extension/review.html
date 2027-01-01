@@ -3,40 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="dark">
   <title>Clear through Chrome’s menu · Tab Sweep</title>
   <link rel="icon" href="icons/32.png">
   <link rel="stylesheet" href="review.css">
   <script type="module" src="review.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand"><img src="icons/48.png" width="29" height="29" alt="">Tab Sweep</div>
-      <nav aria-label="Group actions"><a id="renameLink" href="rename.html" hidden>Rename groups</a><button id="refresh" class="refresh" disabled><span aria-hidden="true">↻</span> Refresh</button></nav>
-    </header>
-    <section class="sheet" aria-labelledby="heading">
-      <div class="cover">
-        <div class="swatches" aria-hidden="true"><i></i><i></i><i></i></div>
-        <h1 id="heading">Saved tab groups</h1>
-        <p id="summary">Reading this Chrome profile…</p>
+  <header class="bar">
+    <div class="wrap">
+      <div class="brand"><img src="icons/128.png" width="40" height="40" alt="">Tab Sweep</div>
+      <nav aria-label="Group actions"><a class="button" href="sweep.html"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>Back to Tab Sweep</a><a id="renameLink" class="button" href="rename.html" hidden><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-200h57l391-391-57-57-391 391v57Zm-80 80v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm640-584-56-56 56 56Zm-141 85-28-29 57 57-29-28Z"/></svg>Rename groups</a><button id="refresh" class="button" disabled><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>Refresh</button></nav>
+    </div>
+  </header>
+  <main class="wrap single">
+    <section class="card" aria-labelledby="heading">
+      <div class="title">
+        <div>
+          <h1 id="heading">Saved tab groups</h1>
+          <p id="summary">Reading this Chrome profile…</p>
+        </div>
+        <span class="mark"><svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg></span>
       </div>
       <div id="listArea" hidden>
         <ul id="groups" aria-label="Saved groups in this profile" tabindex="0"></ul>
       </div>
       <div id="notice" hidden></div>
-      <div class="foot">
-        <p id="effect"></p>
-        <a id="helperGuide" href="https://github.com/spragginsdesigns/tab-sweep#install" target="_blank" rel="noopener noreferrer" hidden>Get the desktop helper</a>
-        <button id="primary" class="primary" disabled>Reading groups…</button>
+      <p id="effect"></p>
+      <a id="helperGuide" class="button" href="https://github.com/spragginsdesigns/tab-sweep#install" target="_blank" rel="noopener noreferrer" hidden>Get the desktop helper</a>
+      <button id="primary" class="primary" disabled>Reading groups…</button>
+      <div class="note">
+        <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true"><path d="M440-280h80v-240h-80v240Zm68.5-331.5Q520-623 520-640t-11.5-28.5Q497-680 480-680t-28.5 11.5Q440-657 440-640t11.5 28.5Q463-600 480-600t28.5-11.5ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg>
+        <div><p>This page clears saved groups by working Chrome’s Tab groups menu through the desktop helper, so menus open on their own while it runs. Everyday cleanup on the <a href="sweep.html">main Tab Sweep page</a> needs none of that.</p></div>
       </div>
     </section>
-    <p class="older">This page clears saved groups by working Chrome’s Tab groups menu through the desktop helper, so menus open on their own while it runs. Everyday cleanup on the <a href="sweep.html">main Tab Sweep page</a> needs none of that.</p>
     <p id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></p>
-    <footer class="credit">
-      <a href="https://www.spragginsdesigns.xyz/#tab-sweep" target="_blank" rel="noopener noreferrer">Austin Spraggins · Spraggins Designs</a>
-      <a href="https://www.spragginsdesigns.xyz/privacy/tab-sweep" target="_blank" rel="noopener noreferrer">Privacy</a>
-    </footer>
   </main>
+  <footer class="credit">
+    <div class="wrap">
+      <a href="https://www.spragginsdesigns.xyz/#tab-sweep" target="_blank" rel="noopener noreferrer">Austin Spraggins · Spraggins Designs</a>
+      <div class="links">
+        <a href="https://www.spragginsdesigns.xyz/privacy/tab-sweep" target="_blank" rel="noopener noreferrer">Privacy</a>
+        <!-- Buy Me a Coffee's own button artwork, unchanged and bundled, so showing it contacts no one. -->
+        <a class="coffee" href="https://buymeacoffee.com/spragginsdesigns" target="_blank" rel="noopener noreferrer"><img src="images/buy-me-a-coffee.png" width="128" height="36" alt="Buy me a coffee"></a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

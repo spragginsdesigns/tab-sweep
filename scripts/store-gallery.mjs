@@ -11,7 +11,7 @@ import { clickPrimary, closeWindow, makeGroup, openSweep, SETTLE_MS, waitMode } 
 // These framed captures feed scripts/render-promos.mjs, which writes the published screenshots to artwork/store.
 const OUT = path.join(REPO, 'artwork', 'store', 'captures');
 fs.mkdirSync(OUT, { recursive: true });
-const VIEW = { width: 760, height: 760, deviceScaleFactor: 2 };
+const VIEW = { width: 800, height: 800, deviceScaleFactor: 2 };
 const icon = fs.readFileSync(path.join(REPO, 'extension', 'icons', '128.png')).toString('base64');
 
 const frames = {
@@ -73,16 +73,21 @@ try {
   const page = await openSweep(ctx);
   await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }]);
   await page.setViewport(VIEW);
-  const shoot = async () => {
-    // The frame is square, so trim the page's top margin to keep its last control in view.
-    await page.addStyleTag({ content: 'main { margin-top: 34px !important; }' });
-    await page.evaluate(() => { document.activeElement?.blur(); scrollTo(0, 0); });
+  // `from` is the element to scroll to under the sticky header, or 'end' for the bottom of the page.
+  const shoot = async (from) => {
+    // The ad layouts crop the sides and the top edge of the square capture, so keep the page clear of them.
+    await page.addStyleTag({ content: '.wrap { padding-inline: 88px !important; } .bar .wrap { padding-top: 28px !important; }' });
+    await page.evaluate((from) => {
+      document.activeElement?.blur();
+      const bar = document.querySelector('.bar').offsetHeight + 16;
+      scrollTo(0, from === 'end' ? document.body.scrollHeight : from ? document.querySelector(from).getBoundingClientRect().top + scrollY - bar : 0);
+    }, from);
     await sleep(250);
     return page.screenshot({ type: 'png', encoding: 'base64' });
   };
   const shots = {};
 
-  shots['01-review.jpg'] = await shoot();
+  shots['01-review.jpg'] = await shoot('.strip');
 
   await page.goto(ctx.origin + 'rename.html');
   await page.waitForSelector('#editor:not([hidden])');
@@ -99,7 +104,7 @@ try {
   await page.$eval('#match', (input) => input.dispatchEvent(new Event('change', { bubbles: true })));
   await page.click('#selectAll');
   await clickPrimary(page);
-  shots['03-sweep.jpg'] = await shoot();
+  shots['03-sweep.jpg'] = await shoot('end');
 
   const board = await ctx.browser.newPage();
   await board.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });

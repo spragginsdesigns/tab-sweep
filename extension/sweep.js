@@ -6,11 +6,12 @@ const groupAccess = {permissions: ["tabGroups"]};
 const closedAccess = {permissions: ["tabs", "sessions"]};
 const savedAccess = {origins: ["file:///*"]};
 const count = n => n + (n === 1 ? " group" : " groups");
+const tabCount = n => n + (n === 1 ? " tab" : " tabs");
 const named = group => group.title || "Unnamed group";
 // Tells the background tracker that this page, not the person, is removing the group.
 const mark = id => chrome.storage.session.set({["sweeping:" + id]: true});
 const hints = {
-  off: "Closed groups wait in the list above. Chrome only lets extensions reach its 25 most recently closed tabs, so delete them soon after they close.",
+  off: "Closed groups wait in the list. Chrome only lets extensions reach its 25 most recently closed tabs, so delete them soon after they close.",
   match: "A group with a matching name is deleted about a second after it closes. Chrome reopens it for an instant to remove it.",
   all: "Every group is deleted about a second after it closes, including groups you meant to keep for later."
 };
@@ -23,7 +24,10 @@ let version = 0;
 let stopWaiting; // set while the person is opening saved groups for Tab Sweep to delete
 let profile; // this profile's folder, once found
 let complete = false; // whether the lists hold every group Chrome has saved
+let filter = "all"; // which list is on screen: all, open or closed
 let result; // the outcome of the last sweep, shown until the person or the lists change
+// A group hidden by the filter is never counted or deleted, so Delete only acts on what is on screen.
+const shown = entry => filter === "all" || (entry.kind === "open") === (filter === "open");
 const listed = () => rows.map(entry => entry.id).join();
 
 function show(mode, summary, notice = "") {
@@ -61,31 +65,53 @@ function row(kind, item, note, disabled = false) {
   dot.className = "dot";
   dot.dataset.color = item.color;
   dot.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.className = "text";
   const name = document.createElement("bdi");
-  name.textContent = named(item);
+  name.textContent = name.title = named(item);
   const detail = document.createElement("small");
   detail.textContent = note;
-  label.append(box, dot, name);
-  li.append(label, detail);
-  rows.push({kind, item, box, id});
+  text.append(name, detail);
+  const tabs = (item.tabIds || item.urls || []).length;
+  const size = document.createElement("span");
+  size.className = "pill";
+  size.textContent = tabCount(tabs);
+  label.append(box, dot, text, size);
+  li.append(label);
+  rows.push({kind, item, box, id, tabs});
   return li;
 }
 
 function update() {
-  const usable = rows.filter(entry => !entry.box.disabled);
+  const usable = rows.filter(entry => !entry.box.disabled && shown(entry));
   const picked = usable.filter(entry => entry.box.checked);
   el.selectAll.disabled = busy || !usable.length;
   el.selectAll.checked = usable.length > 0 && picked.length === usable.length;
   el.selectAll.indeterminate = picked.length > 0 && picked.length < usable.length;
   el.primary.disabled = !stopWaiting && (busy || !picked.length);
-  el.primary.textContent = stopWaiting ? "Stop" : busy ? "Deleting…" : picked.length ? "Delete " + count(picked.length) : "Delete groups";
+  el.primaryLabel.textContent = stopWaiting ? "Stop" : busy ? "Deleting…" : picked.length ? "Delete " + count(picked.length) : "Delete groups";
   el.refresh.disabled = busy;
   el.closeTabs.disabled = busy || !picked.some(entry => entry.kind === "open");
-  el.effect.textContent = picked.length ? "If tab group sync is on, these groups are also deleted from your other devices." : "";
+  el.picked.textContent = picked.length + " selected";
+  el.effect.textContent = picked.length ? "If tab group sync is on, these groups are also deleted from your other devices." :
+    "Select one or more tab groups to delete them in one sweep.";
   for (const entry of rows) entry.box.disabled ||= busy;
-  if (busy || result) return;
   const open = rows.filter(entry => entry.kind === "open").length;
   const closed = rows.length - open;
+  const visible = rows.filter(shown);
+  const tabsIn = entries => entries.reduce((sum, entry) => sum + entry.tabs, 0);
+  el.openStat.textContent = el.openCount.textContent = open;
+  el.closedStat.textContent = el.closedCount.textContent = closed;
+  el.tabStat.textContent = tabsIn(rows);
+  el.shown.textContent = count(visible.length) + " · " + tabCount(tabsIn(visible));
+  el.openCard.hidden = filter === "closed";
+  el.closedCard.hidden = filter === "open";
+  for (const button of el.filters.children) {
+    button.disabled = busy;
+    button.setAttribute("aria-pressed", String(button.dataset.show === filter));
+    button.lastElementChild.textContent = "(" + {all: rows.length, open, closed}[button.dataset.show] + ")";
+  }
+  if (busy || result) return;
   // Without Chrome's own list, no rows only means Tab Sweep knows of no groups.
   show("ready", rows.length ? open + " open · " + closed + " closed and still saved" :
     complete ? "No tab groups to clean up" : "No groups Tab Sweep can see");
@@ -128,7 +154,9 @@ function showFiles(files) {
   el.filesText.textContent = message || "";
   el.filesAction.textContent = action;
   el.profile.hidden = el.profileLabel.hidden = files.state !== "lost";
-  el.helperText.textContent = files.state === "on" ? "To clear everything without opening each group," : "You can also";
+  el.helperText.textContent = files.state === "on" ?
+    "To clear everything without opening each group, review every saved group with the desktop helper." :
+    "See every group Chrome has saved and clear them all in one pass with the desktop helper.";
 }
 
 async function load() {
@@ -136,7 +164,7 @@ async function load() {
   const request = ++version;
   const allowed = await chrome.permissions.contains(groupAccess);
   el.setup.hidden = allowed;
-  el.lists.hidden = el.foot.hidden = el.rules.hidden = !allowed;
+  el.lists.hidden = el.stats.hidden = el.foot.hidden = el.rules.hidden = el.helper.hidden = !allowed;
   if (!allowed) {
     el.refresh.disabled = true;
     return show("setup", "Allow Tab Sweep to see your tab groups.");
@@ -167,14 +195,14 @@ async function load() {
 
   rows = [];
   open.sort((a, b) => Number(b.windowId === here.id) - Number(a.windowId === here.id));
-  el.open.replaceChildren(...open.map(group => {
-    const tabs = group.tabIds.length + (group.tabIds.length === 1 ? " tab" : " tabs");
-    return group.shared ? row("open", group, "Shared. Delete it from Chrome.", true) :
-      row("open", group, tabs + (group.windowId === here.id ? " · this window" : ""));
-  }));
+  // When every group is in this window the heading says so once. Otherwise the ones elsewhere are marked.
+  el.openWhere.textContent = open.length && open.every(group => group.windowId === here.id) ? "This window" : "";
+  el.open.replaceChildren(...open.map(group => group.shared ? row("open", group, "Shared. Delete it from Chrome.", true) :
+    row("open", group, group.windowId === here.id ? "" : "In another window")));
   el.closed.replaceChildren(...sorted.reachable.map(item =>
     row("closed", item, item.via === "quit" ? "Open when Chrome last quit" : "Closed " + ago(item.closedAt))),
-  ...saved.map(item => row("saved", item, item.urls.length + (item.urls.length === 1 ? " tab" : " tabs") + " · you open it to delete")));
+  ...saved.map(item => row("saved", item, "You open it to delete")));
+  el.savedNote.hidden = !saved.length;
   el.openEmpty.hidden = open.length > 0;
   el.closedSetup.hidden = closedAllowed;
   el.closedEmpty.hidden = !closedAllowed || sorted.reachable.length + saved.length > 0;
@@ -188,8 +216,8 @@ async function load() {
   el.auto.disabled = el.match.disabled = !closedAllowed;
   el.auto.value = closedAllowed ? settings.auto : "off";
   if (document.activeElement !== el.match) el.match.value = settings.match;
-  el.match.hidden = el.auto.value !== "match";
-  el.rulesHint.textContent = closedAllowed ? hints[el.auto.value] : "Allow closed group cleanup above to use this.";
+  el.match.hidden = el.matchLabel.hidden = el.auto.value !== "match";
+  el.rulesHint.textContent = closedAllowed ? hints[el.auto.value] : "Allow closed group cleanup first to use this.";
   if (result?.listed !== undefined && result.listed !== listed()) result = undefined;
   update();
   if (result) show(result.mode, result.summary, result.notice);
@@ -243,7 +271,7 @@ function deleteAsOpened(targets, known, failed) {
 }
 
 async function sweep() {
-  const chosen = rows.filter(entry => entry.box.checked && !entry.box.disabled);
+  const chosen = rows.filter(entry => entry.box.checked && !entry.box.disabled && shown(entry));
   if (busy || !chosen.length) return;
   busy = true;
   result = undefined;
@@ -301,7 +329,7 @@ async function request(access, refusal) {
 }
 async function saveRules() {
   await chrome.storage.local.set({settings: {auto: el.auto.value, match: el.match.value.trim()}});
-  el.match.hidden = el.auto.value !== "match";
+  el.match.hidden = el.matchLabel.hidden = el.auto.value !== "match";
   el.rulesHint.textContent = hints[el.auto.value];
 }
 
@@ -327,10 +355,17 @@ el.filesAction.addEventListener("click", async () => {
 el.refresh.addEventListener("click", () => { result = undefined; load(); });
 el.selectAll.addEventListener("change", () => {
   for (const entry of rows) {
-    if (entry.box.disabled) continue;
+    if (entry.box.disabled || !shown(entry)) continue;
     entry.box.checked = el.selectAll.checked;
     choice.set(entry.id, entry.box.checked);
   }
+  result = undefined;
+  update();
+});
+el.filters.addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button || busy) return;
+  filter = button.dataset.show;
   result = undefined;
   update();
 });
@@ -343,4 +378,5 @@ el.forget.addEventListener("click", async () => {
 });
 chrome.runtime.onMessage.addListener(message => { if (message.action === "changed") load(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+el.version.textContent = "v" + chrome.runtime.getManifest().version;
 load();

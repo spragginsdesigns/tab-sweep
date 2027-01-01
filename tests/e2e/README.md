@@ -32,5 +32,6 @@ Scenarios:
 | S13 | A saved group with a new tab page, whose other pages redirect as it opens, is still matched and deleted |
 | S14 | With **Allow access to file URLs** off, as in a Web Store install, the page shows the setup and opens the setting. Turned on, it asks to show every saved group |
 | S15 | Two identical saved groups are deleted one at a time as each opens, and both are reported |
+| S16 | A closed group starts ticked. With the **Open now** filter on it is hidden, so it is neither counted nor deleted |
 
 S11, S13 and S15 open the saved group by restoring its closed window, which runs the same Chrome code as clicking it. The click itself is Chrome’s own interface and needs a check by hand.
