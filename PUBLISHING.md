@@ -36,6 +36,18 @@ Hand check of the 2.1.0 ZIP on 2026-12-31, in a fresh Chrome for Testing profile
 
 Checked before the 2.2.0 submission on 2027-01-01: 46 unit tests and 17 browser scenarios passed on Windows, including S16, which covers the new filter. The ZIP loaded in Chrome for Testing without manifest errors. The permission prompts weren’t clicked through by hand again, and the helper page was checked for appearance only, without a helper connected. The code behind both is unchanged since 2.1.0.
 
+### Reviews
+
+Reviews and developer replies are public on the [store’s reviews page](https://chromewebstore.google.com/detail/tab-sweep/akmhckjnngnifamllnccppgceofgamlk/reviews). Austin posts the replies as the developer.
+
+| Review | Rating | Reply |
+|---|---|---|
+| Karthik P, 2027-01-01, on 2.1.0 | 5 stars | Posted 2027-01-01, 7:54 AM PT, edited 8:02 AM PT |
+
+Karthik used Tab Sweep to clear groups that Claude in Chrome left in the bookmarks bar, and the Windows helper for the old closed ones. The review warns that the helper takes over the mouse while it runs. The reply thanks them and points to the full list added in 2.1.0. The edit adds the step the first version left out, turning on **Allow access to file URLs**.
+
+The reply tells people to find the setup at the bottom of the Tab Sweep list and click **Show every saved group**. Both still hold in 2.2.0. If a later version moves that setup or renames the button, edit the reply too.
+
 ## GitHub release
 
 When only the extension changed, download the last release’s files into an empty folder and run `python scripts/repack-release.py <that tag> <folder>` from a commit holding the new version. It reuses the notarized Mac helper and the Windows installer byte for byte, writes the new ZIPs and `SHA256SUMS` to `dist/`, and stops if the helper source changed since that tag. Publish the files as a prerelease, run the Windows release smoke test below, then make the release the latest.
