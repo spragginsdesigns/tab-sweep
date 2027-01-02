@@ -18,7 +18,7 @@ Version 2.0 adds two optional permissions, `tabs` and `sessions` (`tabGroups` wa
 |---|---|---|---|
 | 2026-12-17, 2:41 PM PT | 2.0.0 | `Tab-Sweep-Web-Store-2.0.0.zip` built from `99425ee`, SHA-256 `b96f3a9a3ed045243ac2a284d6842c13bfb08343b69f9fd43e36c6cb2b4dc8c7` | Published, live by 2026-12-18 |
 | 2026-12-31, about 12:20 PM PT | 2.1.0 | `Tab-Sweep-Web-Store-2.1.0.zip` built from `d51890d`, SHA-256 `8930da69748f57ff0dccdb107ce4dfb91fbed5c5c8145785c04580fe967244a6` | Published the same day |
-| 2027-01-01, about 8:49 AM PT | 2.2.0 | `Tab-Sweep-Web-Store-2.2.0.zip` built from `f269b47`, SHA-256 `4b52cec630970947a812a4038e3f773bb6acfaa1de872629f3df2bb270557dec` | Pending review |
+| 2027-01-01, about 8:49 AM PT | 2.2.0 | `Tab-Sweep-Web-Store-2.2.0.zip` built from `f269b47`, SHA-256 `4b52cec630970947a812a4038e3f773bb6acfaa1de872629f3df2bb270557dec` | Published the same day |
 
 The 2.0.0 submission carried the black cat icon and store art (`99425ee`, `c1bf351`) and the 2.0 privacy justifications from [LISTING.md](artwork/store/LISTING.md). Austin entered the dashboard fields himself. The store description he submitted is his own rewrite ("Keep your Chrome tab groups under control.", with Key features and How it works sections), not the description in LISTING.md. The GitHub v2.0.0 release bundle still has the earlier folder-stack icon.
 
@@ -56,7 +56,7 @@ When only the extension changed, download the last release’s files into an emp
 
 When the Windows helper changed too, build it first as described under [Windows helper](#windows-helper), then pass the new `Tab-Sweep-Helper.msi` as a third argument.
 
-2.2.1 was published this way on 2027-01-01 to fix the Windows helper. Its installer is unsigned. The extension differs from 2.2.0 only in its version number, and 2.2.1 was not submitted to the Chrome Web Store. Before it became the latest release, the smoke test passed in 6 of 6 runs, one of them with the store ID and the 2.2.0 extension. Upgrading from the 1.2.0 installer left only 2.2.1 installed on 4 machines, and 16 of 16 browser tests passed after it. The Mac helper is the same notarized build and passed `codesign`, `stapler` and Gatekeeper again.
+2.2.1 was published this way on 2027-01-01 to fix the Windows helper. Its installer is unsigned. The extension differs from 2.2.0 only in its version number, and 2.2.1 was not submitted to the Chrome Web Store because store users would get nothing new: the fix is in the helper, which they download from GitHub. Before it became the latest release, the smoke test passed in 6 of 6 runs, one of them with the store ID and the 2.2.0 extension. Upgrading from the 1.2.0 installer left only 2.2.1 installed on 4 machines, and 16 of 16 browser tests passed after it. The Mac helper is the same notarized build and passed `codesign`, `stapler` and Gatekeeper again.
 
 ## Mac helper
 
